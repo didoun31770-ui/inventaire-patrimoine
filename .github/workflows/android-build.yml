@@ -31,6 +31,8 @@ jobs:
       - name: Install native storage bridge
         run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/
       - run: npx cap sync android
+      - name: Install approved Android launcher icons
+        run: python3 scripts/install_android_icons.py
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:

@@ -53,6 +53,58 @@ public class InventoryStoragePlugin extends Plugin {
             JSObject out=new JSObject();out.put("root",root.toString());call.resolve(out);
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+    private Uri tree() throws Exception {
+        String s=getContext().getSharedPreferences("inventory-storage",0).getString("tree","");
+        if(s.isEmpty())throw new Exception("Sélectionnez un dossier");
+        return Uri.parse(s);
+    }
+    private Uri root() throws Exception {
+        String s=getContext().getSharedPreferences("inventory-storage",0).getString("root","");
+        if(s.isEmpty())throw new Exception("Sélectionnez un dossier");
+        return Uri.parse(s);
+    }
+    private Uri file(String folder,String name,boolean create,String mime) throws Exception {
+        if(!java.util.Arrays.asList(DIRS).contains(folder)||!name.matches("[A-Za-z0-9._-]{1,160}")||name.equals(".")||name.equals(".."))throw new Exception("Chemin invalide");
+        Uri tree=tree(),parent=ensure(tree,root(),folder);
+        Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,DocumentsContract.getDocumentId(parent));
+        try(Cursor c=getContext().getContentResolver().query(children,new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE},null,null,null)){
+            if(c==null)throw new Exception("Dossier inaccessible");
+            while(c.moveToNext())if(name.equals(c.getString(1))){
+                if(DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))throw new Exception("Fichier attendu");
+                return DocumentsContract.buildDocumentUriUsingTree(tree,c.getString(0));
+            }
+        }
+        if(!create)return null;
+        Uri u=DocumentsContract.createDocument(getContext().getContentResolver(),parent,mime,name);
+        if(u==null)throw new Exception("Création impossible");
+        return u;
+    }
+    @PluginMethod public void write(PluginCall call){
+        try{
+            String folder=call.getString("folder",""),name=call.getString("name",""),mime=call.getString("mime","application/octet-stream");
+            byte[] bytes=android.util.Base64.decode(call.getString("bytes",""),android.util.Base64.DEFAULT);
+            Uri u=file(folder,name,true,mime);
+            try(java.io.OutputStream out=getContext().getContentResolver().openOutputStream(u,"wt")){
+                if(out==null)throw new Exception("Écriture impossible");
+                out.write(bytes);out.flush();
+            }
+            call.resolve();
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
+    @PluginMethod public void read(PluginCall call){
+        try{
+            Uri u=file(call.getString("folder",""),call.getString("name",""),false,"");
+            JSObject result=new JSObject();result.put("exists",u!=null);
+            if(u!=null){
+                try(java.io.InputStream in=getContext().getContentResolver().openInputStream(u);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+                    if(in==null)throw new Exception("Lecture impossible");
+                    byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+                    result.put("bytes",android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP));
+                }
+            }
+            call.resolve(result);
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     @PluginMethod public void status(PluginCall call){
         JSObject out=new JSObject();out.put("root",getContext().getSharedPreferences("inventory-storage",0).getString("root",""));call.resolve(out);
     }

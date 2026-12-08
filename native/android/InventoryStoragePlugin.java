@@ -53,6 +53,18 @@ public class InventoryStoragePlugin extends Plugin {
             JSObject out=new JSObject();out.put("root",root.toString());call.resolve(out);
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+    private void hideMedia(Uri tree,Uri parent) throws Exception {
+        Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,DocumentsContract.getDocumentId(parent));
+        try(Cursor c=getContext().getContentResolver().query(children,new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME},null,null,null)){
+            if(c==null)throw new Exception("Dossier inaccessible");
+            while(c.moveToNext())if(".nomedia".equals(c.getString(0)))return;
+        }
+        Uri marker=DocumentsContract.createDocument(getContext().getContentResolver(),parent,"application/octet-stream",".nomedia");
+        if(marker==null)throw new Exception("Création du fichier .nomedia impossible");
+    }
+    @PluginMethod public void excludeGallery(PluginCall call){
+        try{hideMedia(tree(),root());call.resolve();}catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     private Uri tree() throws Exception {
         String s=getContext().getSharedPreferences("inventory-storage",0).getString("tree","");
         if(s.isEmpty())throw new Exception("Sélectionnez un dossier");

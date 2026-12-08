@@ -28,6 +28,8 @@ jobs:
       - run: python3 scripts/check_resources.py
       - run: npm install
       - run: npx cap add android
+      - name: Install native storage bridge
+        run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

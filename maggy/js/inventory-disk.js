@@ -1,0 +1,40 @@
+/* Native storage: media files are content-addressed; two alternating metadata snapshots. */
+window.InventoryDisk=(()=>{
+const native=()=>window.Capacitor?.isNativePlatform?.()===true;
+const api=()=>window.Capacitor.Plugins.InventoryStorage;
+const encode=bytes=>{let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)};
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+let generation=0,queue=Promise.resolve(),known=new Set();
+const slots=['inventaire-a.json','inventaire-b.json'];
+const read=(folder,name)=>api().read({folder,name});
+const write=(folder,name,mime,bytes)=>api().write({folder,name,mime,bytes:encode(bytes)});
+async function pack(v,path=[]){
+ if(typeof v==='string'&&v.startsWith('data:')&&v.includes(';base64,')){
+  const split=v.indexOf(','),mime=v.slice(5,split).split(';')[0],bytes=decode(v.slice(split+1)),digest=await hash(bytes);
+  const folder=path[0]==='plans'?'Plans':path.includes('voices62')?'Enregistrements':path.includes('invoice')?'Factures':path.includes('thumb')||path.includes('view')?'Miniatures':'Photographies';
+  const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf','audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'})[mime]||'bin';
+  const name=digest+'.'+ext,key=folder+'/'+name;
+  if(!known.has(key)){await write(folder,name,mime,bytes);const check=await read(folder,name);if(!check.exists||await hash(decode(check.bytes))!==digest)throw Error('Vérification du média impossible');known.add(key)}
+  return {$inventoryMedia:1,folder,name,mime,digest};
+ }
+ if(Array.isArray(v))return Promise.all(v.map((x,i)=>pack(x,[...path,String(i)])));
+ if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await pack(x,[...path,k]);return out}
+ return v;
+}
+async function unpack(v){
+ if(v&&v.$inventoryMedia===1){const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);return 'data:'+v.mime+';base64,'+r.bytes}
+ if(Array.isArray(v))return Promise.all(v.map(unpack));
+ if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x);return out}return v;
+}
+async function load(){
+ known.clear();generation=0;let candidates=[],present=false;
+ for(const name of slots){const r=await read('Donnees',name);if(!r.exists)continue;present=true;try{const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format===1&&Number.isSafeInteger(x.generation)&&x.generation>0&&x.state?.version===1&&Array.isArray(x.state.rooms)&&Array.isArray(x.state.items)&&x.state.plans)candidates.push(x)}catch(e){}}
+ candidates.sort((a,b)=>b.generation-a.generation);
+ for(const x of candidates){try{const result=await unpack(x.state);generation=x.generation;return result}catch(e){known.clear()}}
+ if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
+ return null;
+}
+function save(state){const snapshot=structuredClone(state);const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next});queue=task;return task}
+return {native,api,load,save};
+})();

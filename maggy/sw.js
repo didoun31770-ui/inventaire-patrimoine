@@ -1,5 +1,5 @@
 const CACHE='inventaire-maggy-pwa-1';
-const SHELL=['./','./index.html','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png'];
+const SHELL=['./','./index.html','./manifest.webmanifest','./version.json','./icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('inventaire-maggy-pwa-')&&k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{

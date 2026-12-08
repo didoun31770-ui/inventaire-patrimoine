@@ -1,0 +1,6 @@
+{
+  "application": "Inventaire Maggy",
+  "version": "1.66.2",
+  "entry": "index.html",
+  "channel": "production"
+}

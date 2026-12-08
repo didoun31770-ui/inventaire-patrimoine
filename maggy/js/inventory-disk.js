@@ -32,11 +32,11 @@ async function unpack(v,onMedia=()=>{}){
  if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia)));
  if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia);return out}return v;
 }
-async function load(progress=()=>{}){progress(5,'Lecture des sauvegardes…');
+async function load(progress=()=>{}){const started=performance.now();let metadataMs=0;progress(5,'Lecture des sauvegardes…');
  known.clear();memo.clear();pending.clear();generation=0;let candidates=[],present=false;
  for(const name of slots){const r=await read('Donnees',name);if(!r.exists)continue;present=true;try{const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format===1&&Number.isSafeInteger(x.generation)&&x.generation>0&&(x.state?.version===1||x.state?.version===undefined)&&Array.isArray(x.state.rooms)&&Array.isArray(x.state.items)&&x.state.plans)candidates.push(x)}catch(e){}}
- candidates.sort((a,b)=>b.generation-a.generation);
- for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;generation=x.generation;return result}catch(e){known.clear();memo.clear();pending.clear()}}
+ metadataMs=performance.now()-started;candidates.sort((a,b)=>b.generation-a.generation);
+ for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;generation=x.generation;const totalMs=performance.now()-started;const report={metadataMs:Math.round(metadataMs),mediaMs:Math.round(totalMs-metadataMs),totalMs:Math.round(totalMs),mediaCount:total};window.InventoryDiskLastLoad=report;console.info('Inventory startup timings',report);return result}catch(e){known.clear();memo.clear();pending.clear()}}
  if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
  return null;
 }

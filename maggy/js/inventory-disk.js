@@ -36,5 +36,5 @@ async function load(){
  return null;
 }
 function save(state){const snapshot=structuredClone(state);const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next});queue=task;return task}
-return {native,api,load,save};
+async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover};
 })();

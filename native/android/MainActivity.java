@@ -4,6 +4,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle savedInstanceState){
         registerPlugin(InventoryStoragePlugin.class);
+        registerPlugin(RearCameraPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

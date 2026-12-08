@@ -31,6 +31,16 @@ jobs:
       - name: Install native storage bridge
         run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/
       - run: npx cap sync android
+      - name: Configure CameraX and Android window insets
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+          dependencies {
+              implementation 'androidx.camera:camera-camera2:1.4.2'
+              implementation 'androidx.camera:camera-lifecycle:1.4.2'
+              implementation 'androidx.camera:camera-view:1.4.2'
+          }
+          EOF
+          python3 scripts/configure_android.py
       - name: Install approved Android launcher icons
         run: python3 scripts/install_android_icons.py
       - run: cd android && ./gradlew assembleDebug

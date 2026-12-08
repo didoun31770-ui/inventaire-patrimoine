@@ -117,6 +117,20 @@ public class InventoryStoragePlugin extends Plugin {
             call.resolve(result);
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+    @PluginMethod public void shareDocument(PluginCall call){
+        try{
+            String folder=call.getString("folder",""),name=call.getString("name",""),mime=call.getString("mime","application/octet-stream");
+            Uri u=file(folder,name,false,mime);
+            if(u==null)throw new Exception("Fichier introuvable");
+            Intent intent=new Intent(Intent.ACTION_SEND);
+            intent.setType(mime);intent.putExtra(Intent.EXTRA_STREAM,u);
+            intent.setClipData(android.content.ClipData.newRawUri(name,u));
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String description=call.getString("description","");
+            if(!description.isEmpty())intent.putExtra(Intent.EXTRA_TEXT,description);
+            getActivity().runOnUiThread(()->{try{getActivity().startActivity(Intent.createChooser(intent,"Partager avec"));call.resolve();}catch(Exception e){call.reject(e.getMessage(),e);}});
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     @PluginMethod public void status(PluginCall call){
         JSObject out=new JSObject();out.put("root",getContext().getSharedPreferences("inventory-storage",0).getString("root",""));call.resolve(out);
     }

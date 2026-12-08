@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "Inventaire Maggy",
+  "short_name": "Inventaire Maggy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5ecd8",
+  "theme_color": "#536B78",
+  "lang": "fr"
+}

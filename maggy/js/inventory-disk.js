@@ -9,7 +9,13 @@ let generation=0,queue=Promise.resolve(),known=new Set(),memo=new Map(),pending=
 const slots=['inventaire-a.json','inventaire-b.json'];
 const read=(folder,name)=>api().read({folder,name});
 const write=(folder,name,mime,bytes)=>api().write({folder,name,mime,bytes:encode(bytes)});
+const isMediaRef=v=>v!==null&&typeof v==='object'&&v.$inventoryMedia===1;
+function validateMediaRef(v){
+ if(!isMediaRef(v)||!['Plans','Enregistrements','Factures','Miniatures','Photographies'].includes(v.folder)||typeof v.digest!=='string'||!/^[a-f0-9]{64}$/.test(v.digest)||typeof v.name!=='string'||!v.name.startsWith(v.digest+'.')||!/^[a-f0-9]{64}\.[a-z0-9]+$/.test(v.name)||typeof v.mime!=='string'||!v.mime)throw Error('Référence média invalide');
+ return {$inventoryMedia:1,folder:v.folder,name:v.name,mime:v.mime,digest:v.digest};
+}
 async function pack(v,path=[]){
+ if(isMediaRef(v)){const ref=validateMediaRef(v);if(!known.has(ref.folder+'/'+ref.name))await unpack(ref);return ref;}
  if(typeof v==='string'&&v.startsWith('data:')&&v.includes(';base64,')){
   const folder=path[0]==='plans'?'Plans':path.includes('voices62')?'Enregistrements':path.includes('invoice')?'Factures':path.includes('thumb')||path.includes('view')?'Miniatures':'Photographies';
   const cacheKey=folder+'\n'+v;
@@ -28,7 +34,7 @@ async function pack(v,path=[]){
  return v;
 }
 async function unpack(v,onMedia=()=>{}){
- if(v&&v.$inventoryMedia===1){const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);onMedia();return value}
+ if(isMediaRef(v)){v=validateMediaRef(v);const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);onMedia();return value}
  if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia)));
  if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia);return out}return v;
 }
@@ -41,5 +47,5 @@ async function load(progress=()=>{}){const started=performance.now();let metadat
  return null;
 }
 function save(state){const snapshot=structuredClone(state);snapshot.version=1;const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next;const live=new Set();function visit(v){if(v&&v.$inventoryMedia===1){live.add(v.folder+'/'+v.name);return}if(v&&typeof v==='object')Object.values(v).forEach(visit)}visit(packed);for(const [k,v] of memo)if(!live.has(v.folder+'/'+v.name))memo.delete(k)});queue=task;return task}
-async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover};
+async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover,isMediaRef,resolveMedia:async v=>isMediaRef(v)?unpack(v):v};
 })();

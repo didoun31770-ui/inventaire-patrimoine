@@ -38,14 +38,20 @@ async function unpack(v,onMedia=()=>{},reads=new Map()){
  if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia,reads)));
  if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia,reads);return out}return v;
 }
-async function load(progress=()=>{}){const started=performance.now();let metadataMs=0;progress(5,'Lecture des sauvegardes…');
+function validateTree(v){
+ if(isMediaRef(v))return validateMediaRef(v);
+ if(Array.isArray(v))return v.map(validateTree);
+ if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,validateTree(x)]));
+ return v;
+}
+async function load(progress=()=>{},options={}){const started=performance.now();let metadataMs=0;progress(5,'Lecture des sauvegardes…');
  known.clear();memo.clear();pending.clear();generation=0;let candidates=[],present=false;
  for(const name of slots){const r=await read('Donnees',name);if(!r.exists)continue;present=true;try{const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format===1&&Number.isSafeInteger(x.generation)&&x.generation>0&&(x.state?.version===1||x.state?.version===undefined)&&Array.isArray(x.state.rooms)&&Array.isArray(x.state.items)&&x.state.plans)candidates.push(x)}catch(e){}}
  metadataMs=performance.now()-started;candidates.sort((a,b)=>b.generation-a.generation);
- for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;generation=x.generation;const totalMs=performance.now()-started;const report={metadataMs:Math.round(metadataMs),mediaMs:Math.round(totalMs-metadataMs),totalMs:Math.round(totalMs),mediaCount:total};window.InventoryDiskLastLoad=report;console.info('Inventory startup timings',report);return result}catch(e){known.clear();memo.clear();pending.clear()}}
+ for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=options.metadataOnly===true?validateTree(x.state):await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;generation=x.generation;const totalMs=performance.now()-started;const report={metadataMs:Math.round(metadataMs),mediaMs:Math.round(totalMs-metadataMs),totalMs:Math.round(totalMs),mediaCount:total};window.InventoryDiskLastLoad=report;console.info('Inventory startup timings',report);return result}catch(e){known.clear();memo.clear();pending.clear()}}
  if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
  return null;
 }
 function save(state){const snapshot=structuredClone(state);snapshot.version=1;const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next;const live=new Set();function visit(v){if(v&&v.$inventoryMedia===1){live.add(v.folder+'/'+v.name);return}if(v&&typeof v==='object')Object.values(v).forEach(visit)}visit(packed);for(const [k,v] of memo)if(!live.has(v.folder+'/'+v.name))memo.delete(k)});queue=task;return task}
-async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover,isMediaRef,resolveMedia:async v=>isMediaRef(v)?unpack(v):v};
+async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover,isMediaRef,hydrate:async snapshot=>unpack(snapshot),resolveMedia:async v=>isMediaRef(v)?unpack(v):v};
 })();

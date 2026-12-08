@@ -33,10 +33,10 @@ async function pack(v,path=[]){
  if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await pack(x,[...path,k]);return out}
  return v;
 }
-async function unpack(v,onMedia=()=>{}){
- if(isMediaRef(v)){v=validateMediaRef(v);const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);onMedia();return value}
- if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia)));
- if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia);return out}return v;
+async function unpack(v,onMedia=()=>{},reads=new Map()){
+ if(isMediaRef(v)){v=validateMediaRef(v);const key=v.folder+'/'+v.name; if(!reads.has(key))reads.set(key,(async()=>{const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);return r})());const r=await reads.get(key);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);onMedia();return value}
+ if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia,reads)));
+ if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia,reads);return out}return v;
 }
 async function load(progress=()=>{}){const started=performance.now();let metadataMs=0;progress(5,'Lecture des sauvegardes…');
  known.clear();memo.clear();pending.clear();generation=0;let candidates=[],present=false;

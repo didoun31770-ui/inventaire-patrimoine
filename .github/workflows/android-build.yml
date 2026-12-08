@@ -43,7 +43,35 @@ jobs:
           python3 scripts/configure_android.py
       - name: Install approved Android launcher icons
         run: python3 scripts/install_android_icons.py
+      - name: Set increasing Android version code
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s, n = re.subn(r'(?m)^(\s*versionCode\s+)\d+', lambda m: m[1] + str(1000 + int(os.environ["GITHUB_RUN_NUMBER"])), p.read_text())
+          assert n == 1, "Expected exactly one versionCode"
+          p.write_text(s)
+          PY
       - run: cd android && ./gradlew assembleDebug
+      - name: Sign APK with permanent key and verify
+        env:
+          KEYSTORE_DATA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_DATA" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          umask 077
+          KEYSTORE="$(mktemp)"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_DATA" | base64 --decode > "$KEYSTORE"
+          TOOLS="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/35.0.0"
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "${APK%.apk}-signed.apk" "$APK"
+          "$TOOLS/apksigner" verify --verbose --print-certs "${APK%.apk}-signed.apk"
+          mv "${APK%.apk}-signed.apk" "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: inventaire-maggy-debug

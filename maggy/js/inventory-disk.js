@@ -27,16 +27,16 @@ async function pack(v,path=[]){
  if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await pack(x,[...path,k]);return out}
  return v;
 }
-async function unpack(v){
- if(v&&v.$inventoryMedia===1){const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);return value}
- if(Array.isArray(v))return Promise.all(v.map(unpack));
- if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x);return out}return v;
+async function unpack(v,onMedia=()=>{}){
+ if(v&&v.$inventoryMedia===1){const r=await read(v.folder,v.name);if(!r.exists||await hash(decode(r.bytes))!==v.digest)throw Error('Média manquant ou altéré : '+v.name);known.add(v.folder+'/'+v.name);const value='data:'+v.mime+';base64,'+r.bytes;memo.set(v.folder+'\n'+value,v);onMedia();return value}
+ if(Array.isArray(v))return Promise.all(v.map(x=>unpack(x,onMedia)));
+ if(v&&typeof v==='object'){const out={};for(const [k,x] of Object.entries(v))out[k]=await unpack(x,onMedia);return out}return v;
 }
-async function load(){
+async function load(progress=()=>{}){progress(5,'Lecture des sauvegardes…');
  known.clear();memo.clear();pending.clear();generation=0;let candidates=[],present=false;
  for(const name of slots){const r=await read('Donnees',name);if(!r.exists)continue;present=true;try{const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format===1&&Number.isSafeInteger(x.generation)&&x.generation>0&&(x.state?.version===1||x.state?.version===undefined)&&Array.isArray(x.state.rooms)&&Array.isArray(x.state.items)&&x.state.plans)candidates.push(x)}catch(e){}}
  candidates.sort((a,b)=>b.generation-a.generation);
- for(const x of candidates){try{const result=await unpack(x.state);result.version=1;generation=x.generation;return result}catch(e){known.clear();memo.clear();pending.clear()}}
+ for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;generation=x.generation;return result}catch(e){known.clear();memo.clear();pending.clear()}}
  if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
  return null;
 }

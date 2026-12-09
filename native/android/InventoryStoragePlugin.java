@@ -243,6 +243,7 @@ public class InventoryStoragePlugin extends Plugin {
                 Uri src=file("Sauvegardes",name,false,"");
                 if(src==null)throw new Exception("Archive absente");
                 java.util.HashMap<String,org.json.JSONObject> actual=new java.util.HashMap<>();
+                String metadata=null;
                 org.json.JSONObject manifest=null;
                 try(java.io.InputStream raw=getContext().getContentResolver().openInputStream(src)){
                     if(raw==null)throw new Exception("Lecture impossible");
@@ -252,8 +253,9 @@ public class InventoryStoragePlugin extends Plugin {
                             String path=entry.getName();
                             if(entry.isDirectory()||actual.containsKey(path)||path.startsWith("/")||path.contains("\\")||java.util.Arrays.asList(path.split("/")).contains(".."))throw new Exception("Chemin ZIP invalide");
                             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
-                            java.io.ByteArrayOutputStream m=path.equals("manifeste-integrite.json")?new java.io.ByteArrayOutputStream():null;
-                            if(m!=null&&manifest!=null)throw new Exception("Manifeste dupliqué");
+                            boolean isManifest=path.equals("manifeste-integrite.json");
+                            java.io.ByteArrayOutputStream m=(isManifest||path.equals("Donnees/inventaire-references.json"))?new java.io.ByteArrayOutputStream():null;
+                            if(isManifest&&manifest!=null)throw new Exception("Manifeste dupliqué");
                             long size=0;int n;
                             while((n=zip.read(buf))!=-1){
                                 size+=n;total+=n;
@@ -261,8 +263,8 @@ public class InventoryStoragePlugin extends Plugin {
                                 digest.update(buf,0,n);
                                 if(m!=null){if(size>16L*1024*1024)throw new Exception("Manifeste trop volumineux");m.write(buf,0,n);}
                             }
-                            if(m!=null)manifest=new org.json.JSONObject(m.toString("UTF-8"));
-                            else actual.put(path,new org.json.JSONObject().put("size",size).put("sha256",archiveHex(digest.digest())));
+                            if(isManifest)manifest=new org.json.JSONObject(m.toString("UTF-8"));
+                            else {if(m!=null)metadata=m.toString("UTF-8");actual.put(path,new org.json.JSONObject().put("size",size).put("sha256",archiveHex(digest.digest())));}
                             zip.closeEntry();
                             if(actual.size()>100000)throw new Exception("Trop de fichiers");
                         }
@@ -277,7 +279,7 @@ public class InventoryStoragePlugin extends Plugin {
                     if(!seen.add(path)||found==null||found.getLong("size")!=expected.getLong("size")||!found.getString("sha256").equals(expected.getString("sha256")))throw new Exception("Fichier absent ou altéré : "+path);
                 }
                 if(seen.size()!=actual.size()||!seen.contains("Donnees/inventaire-references.json"))throw new Exception("Archive incomplète");
-                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());call.resolve(result);
+                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());result.put("metadata",metadata);call.resolve(result);
             }catch(Exception e){call.reject(e.getMessage(),e);}
         }).start();
     }

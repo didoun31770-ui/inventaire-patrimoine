@@ -57,3 +57,6 @@ Import PNG/JPEG activé dans Identité du patrimoine sur Android uniquement, ave
 
 ## Nom affiché de l’application
 Champ facultatif dans Identité du patrimoine, conservé dans `state.identity.appName`, avec repli sur le profil. Le bandeau, le titre de page et le rapport HTML utilisent le nom effectif. Le nom du lanceur Android et le manifeste PWA restent des paramètres de compilation, non modifiés par ce réglage. Tests CI et téléphone à confirmer.
+
+## Bâtiments et niveaux : cohérence des noms
+Les contrôles de création et de renommage refusent les doublons de bâtiments et les doublons de niveaux dans un même bâtiment (comparaison insensible à la casse). Deux bâtiments peuvent avoir chacun un RDC. Les contrôles de bâtiments supplémentaires sont également accessibles au profil Maggy générique, sans modifier ses niveaux historiques ni ses plans. Les branches de secours restent exclues. Tests fonctionnels à confirmer.

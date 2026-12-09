@@ -11,6 +11,8 @@ require('../maggy/js/pdf-patrimoine.js');
  const sheet=await fixture.save();
  const items=[{id:'a',name:'Commode',room:'r',invoice:'same'},{id:'b',name:'Table',room:'r',invoice:'same'}];
  const args={items,rooms:[{id:'r',name:'Salon',level:'RDC'}],levels:['RDC'],info:{date:'09/12/2026'},read:async()=>({bytes,mime:'application/pdf'}),render:async()=>sheet};
+ const multi=await PDFDocument.load(await PatrimoinePDF.assemble({...args,items:[{id:'a',name:'Commode',room:'r'},{id:'b',name:'Table',room:'s'}],rooms:[{id:'r',name:'Salon',level:'l1'},{id:'s',name:'Salon',level:'l2'}],levels:['l1','l2'],info:{...args.info,levelLabels:{l1:'RDC',l2:'RDC'}},includeInvoices:false}));
+ assert.ok(multi.catalog.get(PDFName.of('Outlines')));
  const unique=await PatrimoinePDF.collectInvoices(items,args.read);
  assert.equal(unique.length,1);assert.equal(unique[0].objects.length,2);
  const output=await PatrimoinePDF.assemble({...args,includeInvoices:true});

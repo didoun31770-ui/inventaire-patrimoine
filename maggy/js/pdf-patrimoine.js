@@ -46,7 +46,7 @@
     if(!annotations){annotations=doc.context.obj([]);page.node.set(PDFName.of('Annots'),annotations);}
     annotations.push(ref);
   }
-  function hierarchy(items,rooms,levels){
+  function hierarchy(items,rooms,levels,labels={}){
     const groups=new Map();
     const roomMap=new Map(rooms.map(r=>[r.id,r]));
     const rank=new Map(levels.map((l,i)=>[l,i]));
@@ -60,7 +60,7 @@
     }
     const compare=(a,b)=>String(a).localeCompare(String(b),'fr',{numeric:true,sensitivity:'base'});
     return [...groups].sort(([a],[b])=>(rank.get(a)??Infinity)-(rank.get(b)??Infinity)||compare(a,b)).map(([level,rs])=>({
-      level,rooms:[...rs.values()].sort((a,b)=>compare(a.name,b.name)).map(r=>({...r,items:r.items.slice().sort((a,b)=>compare(a.name,b.name)||compare(a.id,b.id))}))
+      level:labels[level]||level,rooms:[...rs.values()].sort((a,b)=>compare(a.name,b.name)).map(r=>({...r,items:r.items.slice().sort((a,b)=>compare(a.name,b.name)||compare(a.id,b.id))}))
     }));
   }
   async function cover(doc,info){
@@ -186,7 +186,7 @@
     page.drawText('Objets inventoriés : '+v.count,{x:55,y:720,size:16,font:bold,color:ink});
     if(info.showEstimate){page.drawText(money(v.total),{x:55,y:685,size:25,font:bold,color:gold});page.drawText(v.estimated+' estimé(s) / '+(v.count-v.estimated)+' non estimé(s)',{x:55,y:660,size:12,font,color:ink});page.drawRectangle({x:55,y:632,width:480,height:9,color:rgb(.86,.87,.85)});if(v.count&&v.estimated)page.drawRectangle({x:55,y:632,width:480*v.estimated/v.count,height:9,color:rgb(.51,.57,.48)});}
     y=580;
-    if(info.showRoom)for(const group of hierarchy(items,rooms,levels)){row(group.level,group.rooms.flatMap(r=>r.items),true);for(const room of group.rooms)row(room.name,room.items);}
+    if(info.showRoom)for(const group of hierarchy(items,rooms,levels,info.levelLabels)){row(group.level,group.rooms.flatMap(r=>r.items),true);for(const room of group.rooms)row(room.name,room.items);}
     if(info.showEstimate){if(y<90)next();page.drawText('Total des seules estimations renseignées.',{x:40,y,size:10,font,color:ink});}
     return first;
   }
@@ -196,7 +196,7 @@
     const font=await doc.embedFont(StandardFonts.Helvetica);
     const ink=rgb(.32,.42,.47);
     await cover(doc,{...info,count:items.length,invoices:includeInvoices});
-    const groups=info.showRoom===false?[{level:'Inventaire',rooms:[{name:'Objets',items:items.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr'))}]}]:hierarchy(items,rooms,levels);
+    const groups=info.showRoom===false?[{level:'Inventaire',rooms:[{name:'Objets',items:items.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr'))}]}]:hierarchy(items,rooms,levels,info.levelLabels);
     const entries=[],outline=[],objects=new Map(),footers=[];
     const invoices=includeInvoices?await collectInvoices(items,read):[];
     const byObject=new Map();

@@ -69,3 +69,6 @@ Les imports PNG/JPEG natifs utilisent le dossier Plans et des références véri
 
 ## Plans et rapports : résolution avant export
 Les deux moteurs canvas attendent la résolution du plan binaire avant dessin ; les rapports HTML attendent les plans concernés après ouverture de leur fenêtre. Une localisation textuelle remplace le cadre graphique si aucun plan n’est défini. Les erreurs de lecture sont signalées dans les rapports HTML. Tests CI et essais de PDF sur téléphone restent nécessaires ; le moteur PDF moderne doit encore être vérifié séparément.
+
+## PDF Prestige : identifiants de niveaux
+Le moteur conserve les identifiants uniques pour les regroupements et utilise une table distincte de libellés pour l’affichage. Les fiches détaillées Prestige passent par pdf57, déjà raccordé à la résolution des plans binaires. Test PDF multi-niveaux homonymes ajouté (génération et présence des signets ; contrôle détaillé des destinations à compléter).

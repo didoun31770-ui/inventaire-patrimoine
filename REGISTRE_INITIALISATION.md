@@ -104,3 +104,6 @@ Les noms des exports génériques et PDF, le texte LISEZ-MOI et les messages de 
 Le tableau de bord Vierge propose un accès facultatif à l’assistant tant que le nom personnalisé du patrimoine n’est pas renseigné. La fermeture de l’assistant retire immédiatement son dialogue avant d’ouvrir la rubrique choisie. Aucun objet existant n’est modifié. Contrôle syntaxique réussi.
 
 Audit Chromium étendu : création d’un objet minimal, reprise de l’assistant, modification du nom du patrimoine et de l’application, rechargement et comparaison intégrale de la fiche existante. Résultat CI à confirmer.
+
+## Cohérence des pièces et plans
+La création ou modification d’une pièce refuse un doublon de nom dans le même niveau (comparaison normalisée), sans modifier les pièces existantes. Les noms identiques dans des niveaux distincts restent autorisés. Le bouton de plan détecte aussi les références binaires non chargées en mémoire. Syntaxe vérifiée ; tests fonctionnels à confirmer.

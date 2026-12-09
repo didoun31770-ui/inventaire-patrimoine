@@ -594,6 +594,7 @@ for(const b of buttons){const t=b.textContent;const group=t.includes('Animation'
 if(groups[2].children.length===1){const p=document.createElement('p');p.textContent='Les autorisations sont gérées par le navigateur.';groups[2].append(p)}
 const help=document.createElement('button');help.type='button';help.className='themeChoice65';help.textContent='Notice et aide';help.onclick=()=>{const h=document.getElementById('helpGeneral');if(h){d.close();h.click()}else{const hd=document.getElementById('helpDialog');if(hd){d.close();hd.showModal()}}};groups[3].append(help);
 const footer=document.createElement('p');footer.className='muted';footer.style.textAlign='center';footer.textContent=document.title;
+const themeStatus=d.querySelector('[role=status]');if(themeStatus)theme.append(themeStatus);
 d.replaceChildren(head,...groups,footer);
 const gear=document.getElementById('gear65');gear.addEventListener('click',()=>{groups.forEach(g=>g.open=false);theme.open=false},true);
 })();

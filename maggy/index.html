@@ -598,3 +598,13 @@ d.replaceChildren(head,...groups,footer);
 const gear=document.getElementById('gear65');gear.addEventListener('click',()=>{groups.forEach(g=>g.open=false);theme.open=false},true);
 })();
 </script>
+<script>
+(()=>{const parent=document.getElementById('themeDialog65');if(!parent)return;
+for(const b of parent.querySelectorAll('.themeChoice65:not([data-choice])')){
+const original=b.onclick;if(typeof original!=='function')continue;
+b.onclick=function(event){const before=new Set(document.querySelectorAll('dialog[open]'));original.call(this,event);const child=[...document.querySelectorAll('dialog[open]')].filter(x=>x!==parent&&!before.has(x)).at(-1);if(!child||parent.open)return;
+child.addEventListener('close',()=>{if(!parent.open&&!document.querySelector('dialog[open]')&&!document.querySelector('.loadingRide'))parent.showModal()},{once:true});
+};
+}
+})();
+</script>

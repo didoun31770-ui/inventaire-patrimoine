@@ -265,7 +265,7 @@ function clearLegacyDraft(){try{let t=db.transaction('data','readwrite');t.objec
 </script>
 
 <script>
-function requestClose56(){let current=snapshot55();if(current===null||current===baseline55||confirm('Abandonner les modifications non enregistrées ?'))dlg.close()}
+function requestClose56(){let current=snapshot55();if(dlg.querySelector('#obj.consult1715')||current===null||current===baseline55||confirm('Abandonner les modifications non enregistrées ?'))dlg.close()}
 dlg.addEventListener('cancel',e=>{if(dlg.querySelector('#obj')){e.preventDefault();requestClose56()}});
 </script>
 
@@ -590,9 +590,9 @@ function accessDialog1715(){const api=InventoryDisk.api(),d=document.createEleme
 const head=d.querySelector('.themeHead65'), choices=[...d.querySelectorAll('[data-choice]')], buttons=[...d.querySelectorAll('.themeChoice65:not([data-choice])')];
 const groups=['Personnalisation','Préférences d’utilisation','Autorisations et services','Assistance et informations'].map(label=>{const el=document.createElement('details');el.style.cssText='margin:10px 0;padding:10px;border:1px solid var(--accent65);border-radius:8px';const summary=document.createElement('summary');summary.textContent=label;summary.style.cssText='font-weight:600;cursor:pointer;padding:8px 0';el.append(summary);return el});
 const theme=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Thème graphique';theme.append(summary,...choices);groups[0].append(theme);
-for(const b of buttons){const t=b.textContent;const group=t.includes('Animation')?groups[0]:t.includes('Autorisations')?groups[2]:groups[1];group.append(b)}
+for(const b of buttons){const t=b.textContent;const group=t.includes('Animation')?groups[0]:t.includes('Autorisations')?groups[2]:t.includes('Contacter le développeur')?groups[3]:groups[1];group.append(b)}
 if(groups[2].children.length===1){const p=document.createElement('p');p.textContent='Les autorisations sont gérées par le navigateur.';groups[2].append(p)}
-const help=document.createElement('button');help.type='button';help.className='themeChoice65';help.textContent='Notice et aide';help.onclick=()=>{const h=document.getElementById('helpGeneral');if(h){d.close();h.click()}else{const hd=document.getElementById('helpDialog');if(hd){d.close();hd.showModal()}}};groups[3].append(help);
+const help=document.createElement('button');help.type='button';help.className='themeChoice65';help.textContent='Notice et aide';help.onclick=()=>{const h=document.getElementById('helpGeneral');if(h){d.close();h.click()}else{const hd=document.getElementById('helpDialog');if(hd){d.close();hd.showModal()}}};groups[3].append(help);const diagnostic=document.createElement('button');diagnostic.type='button';diagnostic.className='themeChoice65';diagnostic.textContent='Diagnostic du dernier démarrage';diagnostic.onclick=()=>{d.close();inventoryStartupDiagnostic()};groups[3].append(diagnostic);
 const footer=document.createElement('p');footer.className='muted';footer.style.textAlign='center';footer.textContent=document.title;
 const themeStatus=d.querySelector('[role=status]');if(themeStatus)theme.append(themeStatus);
 d.replaceChildren(head,...groups,footer);
@@ -607,5 +607,20 @@ b.onclick=function(event){const before=new Set(document.querySelectorAll('dialog
 child.addEventListener('close',()=>{if(!parent.open&&!document.querySelector('dialog[open]')&&!document.querySelector('.loadingRide'))parent.showModal()},{once:true});
 };
 }
+})();
+</script>
+<style>
+header #support1716{flex:0 0 36px;width:36px;height:40px;padding:6px;margin:0;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px}
+header #support1716 img{width:22px;height:22px;display:block;margin:auto}
+header .homeLogo1716{padding:0;margin:0;border:0;background:transparent;flex-shrink:0;display:flex}
+header:has(#support1716){gap:6px}
+#obj.consult1715 .gallery40{width:100%;max-width:none}
+#obj.consult1715 .photo40image{height:clamp(280px,60dvh,650px);max-width:none}
+#obj.consult1715 .photo40image img{object-fit:contain}
+</style>
+<script>
+(()=>{const header=document.querySelector('body > header')||document.querySelector('header');const gear=document.getElementById('gear65');const logo=header.querySelector('.headerLogo32');const homeButton=document.createElement('button');homeButton.type='button';homeButton.className='homeLogo1716';homeButton.setAttribute('aria-label','Accueil');logo.before(homeButton);homeButton.append(logo);homeButton.onclick=()=>home();
+const support=document.createElement('button');support.type='button';support.id='support1716';support.setAttribute('aria-label','Contacter le développeur');support.title='Aide et assistance';const img=document.createElement('img');img.src='images/icons/support-headset.svg';img.alt='';support.append(img);gear.before(support);support.onclick=()=>{const entry=[...document.querySelectorAll('#themeDialog65 .themeChoice65')].find(b=>b.textContent==='Contacter le développeur');if(entry)entry.click()};
+window.inventoryBack1716=()=>{const dialogs=[...document.querySelectorAll('dialog[open]')];const d=dialogs.at(-1);if(d){if(d.querySelector('#obj.consult1715')){d.close();return true}const e=new Event('cancel',{cancelable:true});if(d.dispatchEvent(e)&&d.open)d.close();return true}let current;try{current=JSON.parse(navCurrent||'["home",[]]')[0]}catch(e){current='home'}if(current!=='home'){history.back();return true}return !confirm('Quitter Inventaire ?')};
 })();
 </script>

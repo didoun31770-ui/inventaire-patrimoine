@@ -3,7 +3,22 @@
   "id": "jalberterie",
   "appName": "Inventaire Jalberterie",
   "androidId": "fr.inventaire.patrimoine.jalberterie",
-  "initial": {},
+  "initial": {
+    "l-pigeonnier-r1": [
+      [
+        50,
+        50,
+        "Gîte R+1 — 15 m²"
+      ]
+    ],
+    "l-pigeonnier-r2": [
+      [
+        50,
+        50,
+        "Gîte R+2 — 15 m²"
+      ]
+    ]
+  },
   "proposed": {},
   "renaissancePolys": {},
   "archPolys": {},
@@ -48,6 +63,18 @@
     {
       "id": "b-exterieurs",
       "name": "Espaces extérieurs"
+    },
+    {
+      "id": "b-puits",
+      "name": "Puits"
+    },
+    {
+      "id": "b-four",
+      "name": "Four à pain"
+    },
+    {
+      "id": "b-piscine",
+      "name": "Piscine"
     }
   ],
   "propertyLevels": [
@@ -55,6 +82,16 @@
       "id": "l-exterieurs",
       "buildingId": "b-exterieurs",
       "name": "Extérieur"
+    },
+    {
+      "id": "l-pigeonnier-r1",
+      "buildingId": "b-pigeonnier",
+      "name": "R+1"
+    },
+    {
+      "id": "l-pigeonnier-r2",
+      "buildingId": "b-pigeonnier",
+      "name": "R+2"
     }
   ]
 }

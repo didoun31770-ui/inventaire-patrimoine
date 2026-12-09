@@ -35,6 +35,26 @@ jobs:
               await page.screenshot({path:'audit-accueil.png'});
               console.log('Title:',await page.title());
               if(errors.length) throw Error(errors.join('\n'));
+              // Fresh browser context with the blank profile, no user data.
+              const blank=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+              const blankErrors=[];
+              blank.on('pageerror',e=>blankErrors.push(e.message));
+              const profile=JSON.parse(fs.readFileSync('profiles/vierge.json','utf8'));
+              await blank.route('**/js/profile.js',route=>route.fulfill({contentType:'application/javascript',body:'window.InventoryProfile='+JSON.stringify(profile)+';'}));
+              await blank.goto('http://127.0.0.1:8765/'+file,{waitUntil:'domcontentloaded'});
+              await blank.locator('#inventorySetup [data-start]').click();
+              await blank.locator('#inventorySetup').waitFor({state:'detached'});
+              await blank.evaluate(()=>edit(null,''));
+              await blank.locator('#obj input[name=name]').fill('Objet minimal test');
+              await blank.evaluate(()=>document.getElementById('obj').requestSubmit());
+              await blank.locator('#obj').waitFor({state:'hidden'});
+              await blank.reload({waitUntil:'domcontentloaded'});
+              await blank.waitForFunction(()=>typeof state!=='undefined'&&state.items.some(o=>o.name==='Objet minimal test'));
+              const saved=await blank.evaluate(()=>({item:state.items.find(o=>o.name==='Objet minimal test'),dismissed:state.setupDismissed}));
+              if(!saved.dismissed||saved.item.room||saved.item.recipient38||saved.item.owner173!=='none'||saved.item.photos?.length)throw Error('Minimal item persistence failed');
+              if(await blank.locator('#inventorySetup').count())throw Error('Setup reopened');
+              if(blankErrors.length)throw Error(blankErrors.join('\n'));
+              console.log('Blank profile: skipped setup, minimal item persisted after reload');
             } finally {await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

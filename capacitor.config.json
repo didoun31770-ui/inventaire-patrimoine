@@ -1,5 +1,5 @@
 {
   "appId": "fr.savignac.inventaire.maggy",
   "appName": "Inventaire Maggy",
-  "webDir": "maggy"
+  "webDir": "core"
 }

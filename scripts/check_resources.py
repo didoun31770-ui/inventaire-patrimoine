@@ -1,5 +1,5 @@
 import pathlib,re,sys
-root=pathlib.Path(__file__).resolve().parents[1]/"maggy"
+root=pathlib.Path(__file__).resolve().parents[1]/"core"
 bad=[]
 for p in root.rglob("*"):
     if not p.is_file() or p.suffix.lower() not in {".html",".css",".js",".mjs",".json",".svg",".webmanifest",".ts"}: continue

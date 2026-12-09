@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-require('../maggy/js/photo-editor.js');
+require('../core/js/photo-editor.js');
 const {normalize,rotateEdit}=InventoryPhotoEditor;
 const initial=normalize({angle:0,crop:{x:.13,y:.22,w:.62,h:.71}});
 const equal=(a,b)=>{assert.equal(a.angle,b.angle);for(const k of ['x','y','w','h'])assert.ok(Math.abs(a.crop[k]-b.crop[k])<1e-9);};

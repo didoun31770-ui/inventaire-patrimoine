@@ -3,7 +3,7 @@ Does not copy or migrate user data. Run in a disposable build checkout.
 """
 import json,re,sys
 from pathlib import Path
-p=Path("maggy/js/profile.js")
+p=Path("core/js/profile.js")
 selected=sys.argv[1] if len(sys.argv)>1 else "maggy"
 assert re.fullmatch(r"[a-z0-9_-]+",selected)
 source=Path("profiles",selected,"profile.json")
@@ -19,24 +19,24 @@ if profile["id"] == "maggy":
     source = Path("profiles/maggy/assets")
     for folder in ("logos", "plans", "pwa"):
         assert (source / folder).is_dir(), folder
-        shutil.copytree(source / folder, Path("maggy/images") / folder,
+        shutil.copytree(source / folder, Path("core/images") / folder,
                         dirs_exist_ok=True)
 # Render neutral artwork only in the disposable selected-profile build.
 if profile["id"] != "maggy":
     import subprocess
     artwork = Path("assets/vierge/identity.svg")
-    targets = {Path("maggy/images/logos/logo.png"): 512,
-               Path("maggy/images/logos/favicon.png"): 48,
-               Path("maggy/images/pwa/icon.png"): 512,
-               Path("maggy/images/pwa/icon-maskable-512.png"): 512}
-    targets.update({Path(f"maggy/images/pwa/icon-{n}.png"): n
+    targets = {Path("core/images/logos/logo.png"): 512,
+               Path("core/images/logos/favicon.png"): 48,
+               Path("core/images/pwa/icon.png"): 512,
+               Path("core/images/pwa/icon-maskable-512.png"): 512}
+    targets.update({Path(f"core/images/pwa/icon-{n}.png"): n
                     for n in (48,72,96,128,144,152,180,192,384,512,1024)})
     for target, size in targets.items():
         subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size),
                         "-o", str(target), str(artwork)], check=True)
         assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), target
 # Assemble the offline shell for the selected profile, not the castle.
-worker=Path("maggy/sw.js")
+worker=Path("core/sw.js")
 worker_text=worker.read_text()
 worker_text,n=re.subn(r"const PROFILE_ID='[a-z0-9_-]+';",f"const PROFILE_ID='{selected}';",worker_text,count=1)
 assert n==1
@@ -46,7 +46,7 @@ shell=json.loads(shell_match.group(1))
 shell=[asset for asset in shell if not asset.startswith("./images/plans/")]
 shell.extend("./"+asset for asset in profile["planFiles"].values())
 for asset in shell:
-    assert (Path("maggy")/asset.split("?",1)[0]).exists(),asset
+    assert (Path("core")/asset.split("?",1)[0]).exists(),asset
 worker_text=worker_text[:shell_match.start(1)]+json.dumps(shell)+worker_text[shell_match.end(1):]
 worker.write_text(worker_text)
 app_id=profile["androidId"]
@@ -56,12 +56,12 @@ assert profile["archivePrefix"]==re.sub(r"[^A-Za-z0-9_-]+","-",profile["appName"
 for asset in [*profile["assets"].values(),*profile["planFiles"].values()]:
     path=Path(asset.split("?",1)[0])
     assert not path.is_absolute() and ".." not in path.parts
-    assert (Path("maggy")/path).is_file(),asset
+    assert (Path("core")/path).is_file(),asset
 config=Path("capacitor.config.json")
 c=json.loads(config.read_text())
 c.update(appId=app_id,appName=profile["appName"])
 config.write_text(json.dumps(c,ensure_ascii=False,indent=2)+"\n")
-manifest=Path("maggy/manifest.webmanifest")
+manifest=Path("core/manifest.webmanifest")
 m=json.loads(manifest.read_text())
 m.update(name=profile["appName"],short_name=profile["appName"])
 manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+"\n")

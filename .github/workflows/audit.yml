@@ -21,7 +21,7 @@ jobs:
           const {chromium}=require('playwright');
           const fs=require('fs');
           (async()=>{
-            const file='maggy/index.html';
+            const file='core/index.html';
             if(!fs.existsSync(file)) throw Error('Application entry missing');
             const browser=await chromium.launch();
             try {

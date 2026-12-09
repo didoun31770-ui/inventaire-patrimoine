@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const s=fs.readFileSync('maggy/index.html','utf8'),svg=fs.readFileSync('maggy/images/pictogrammes/toolbar1714.svg','utf8');
+const s=fs.readFileSync('core/index.html','utf8'),svg=fs.readFileSync('core/images/pictogrammes/toolbar1714.svg','utf8');
 for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new Function(m[1]);
 const listing=s.slice(s.indexOf('function listing('),s.indexOf('function rooms22('));
 for(const id of ['select1714','pdf1714','view1714','filterButton1712','favFilter47','sort48','estFilter','lev','rm','cat','ownerFilter174','groupFilter53','recipientFilter38','q'])assert.equal((listing.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);

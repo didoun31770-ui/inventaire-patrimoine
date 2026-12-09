@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
-const s=fs.readFileSync('maggy/index.html','utf8');
+const s=fs.readFileSync('core/index.html','utf8');
 const get=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const ctx=vm.createContext({state:{rooms:[{id:'r',name:'Salon'}]},itemPhotos:o=>o.photos||[],esc:v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),thumbnailAttrs:()=> 'src="images/test.jpg"',icon26:()=>'<span>Catégorie</span>',star47:()=> '★'});
 vm.runInContext(get('function mosaic48(','\n</script>'),ctx);

@@ -1,7 +1,7 @@
 from pathlib import Path
 import shutil
 root = Path("android/app/src/main/res")
-source = Path("maggy/images/pwa")
+source = Path("core/images/pwa")
 for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
     dest = root / ("mipmap-" + density)
     dest.mkdir(parents=True, exist_ok=True)

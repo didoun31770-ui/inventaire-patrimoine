@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 globalThis.PDFLib=require('pdf-lib');
-require('../maggy/js/pdf-patrimoine.js');
+require('../core/js/pdf-patrimoine.js');
 (async()=>{
  const {PDFDocument,PDFName,PDFArray}=PDFLib;
  const invoice=await PDFDocument.create();

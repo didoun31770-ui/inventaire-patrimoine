@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {webcrypto}=require('node:crypto');
-const source=fs.readFileSync('maggy/js/inventory-disk.js','utf8');
+const source=fs.readFileSync('core/js/inventory-disk.js','utf8');
 async function run(){
  const calls=[],stored=new Map();
  const storageKey=x=>x.folder+'/'+x.name;

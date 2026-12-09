@@ -11,6 +11,8 @@ import com.getcapacitor.annotation.*;
 
 @CapacitorPlugin(name="InventoryStorage",permissions={@Permission(alias="microphone",strings={android.Manifest.permission.RECORD_AUDIO}),@Permission(alias="camera",strings={android.Manifest.permission.CAMERA})})
 public class InventoryStoragePlugin extends Plugin {
+    private String inventoryName(){return getContext().getApplicationInfo().loadLabel(getContext().getPackageManager()).toString();}
+    private String archivePrefix(){return inventoryName().replaceAll("[^A-Za-z0-9_-]+","-");}
     private static final String[] DIRS={"Photographies","Miniatures","Factures","Plans","Enregistrements","Donnees","Sauvegardes","Exports"};
     @PluginMethod public void accessStatus(PluginCall call){
         JSObject out=new JSObject();out.put("microphone",getPermissionState("microphone").toString());out.put("camera",getPermissionState("camera").toString());call.resolve(out);
@@ -75,8 +77,8 @@ public class InventoryStoragePlugin extends Plugin {
             getContext().getContentResolver().takePersistableUriPermission(tree,flags);
             Uri parent=DocumentsContract.buildDocumentUriUsingTree(tree,DocumentsContract.getTreeDocumentId(tree));
             boolean existing=call.getBoolean("existing",false);
-            Uri root=existing?parent:ensure(tree,parent,"Inventaire Maggy");
-            if(existing&&child(tree,root,"Donnees")==null)throw new Exception("Sélectionnez le dossier Inventaire Maggy");
+            Uri root=existing?parent:ensure(tree,parent,inventoryName());
+            if(existing&&child(tree,root,"Donnees")==null)throw new Exception("Sélectionnez le dossier "+inventoryName());
             for(String name:DIRS)ensure(tree,root,name);
             getContext().getSharedPreferences("inventory-storage",0).edit().putString("tree",tree.toString()).putString("root",root.toString()).apply();
             JSObject out=new JSObject();out.put("root",root.toString());call.resolve(out);
@@ -168,7 +170,7 @@ public class InventoryStoragePlugin extends Plugin {
                 throw new Exception("Installation fractionnée : APK autonome indisponible");
             java.io.File apk=new java.io.File(info.sourceDir);
             if(!apk.isFile()||apk.length()==0)throw new Exception("APK installé inaccessible");
-            String name="Inventaire-Maggy-"+System.currentTimeMillis()+".apk";
+            String name=archivePrefix()+"-"+System.currentTimeMillis()+".apk";
             Uri dest=file("Sauvegardes",name,true,"application/vnd.android.package-archive");
             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
             try(java.io.InputStream in=new java.io.FileInputStream(apk);java.io.OutputStream out=getContext().getContentResolver().openOutputStream(dest,"wt")){
@@ -215,7 +217,7 @@ public class InventoryStoragePlugin extends Plugin {
                 }
                 if(sizeKnown)requireArchiveSpace(required);
                 String token=java.util.UUID.randomUUID().toString();
-                String name="Inventaire-Maggy-"+token+".zip";
+                String name=archivePrefix()+"-"+token+".zip";
                 String temporary="Export-en-cours-"+token+".zip";
                 dest=file("Sauvegardes",temporary,true,"application/zip");
                 org.json.JSONArray manifest=new org.json.JSONArray();
@@ -253,7 +255,7 @@ public class InventoryStoragePlugin extends Plugin {
                             if(info.splitSourceDirs!=null&&info.splitSourceDirs.length>0)throw new Exception("APK fractionné non pris en charge");
                             String prefix="00 - Application et documentation/";
                             try(java.io.InputStream in=new java.io.FileInputStream(info.sourceDir)){
-                                appendArchiveStream(zip,in,prefix+"Inventaire-Maggy.apk",manifest,false);
+                                appendArchiveStream(zip,in,prefix+archivePrefix()+".apk",manifest,false);
                             }
                             String[][] docs={{"notice-utilisation.pdf","Notice-generale-utilisation.pdf"},{"guide-restauration.pdf","Guide-reinstallation-restauration.pdf"}};
                             for(String[] doc:docs){

@@ -281,6 +281,69 @@ public class InventoryStoragePlugin extends Plugin {
             }catch(Exception e){call.reject(e.getMessage(),e);}
         }).start();
     }
+
+    @PluginMethod public void restoreArchiveMedia(PluginCall call){
+        final String name=call.getString("name","");
+        new Thread(()->{
+            java.util.ArrayList<Uri> created=new java.util.ArrayList<>();
+            try{
+                Uri src=file("Sauvegardes",name,false,"");
+                if(src==null)throw new Exception("Archive absente");
+                int restored=0,reused=0;
+                java.util.HashSet<String> seen=new java.util.HashSet<>();
+                try(java.io.InputStream raw=getContext().getContentResolver().openInputStream(src)){
+                    if(raw==null)throw new Exception("Lecture impossible");
+                    try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.BufferedInputStream(raw))){
+                        java.util.zip.ZipEntry entry;byte[] buf=new byte[65536];long total=0;
+                        while((entry=zip.getNextEntry())!=null){
+                            String path=entry.getName();
+                            if(!seen.add(path)||seen.size()>100000)throw new Exception("Index ZIP invalide");
+                            String[] parts=path.split("/",-1);
+                            boolean media=parts.length==2&&java.util.Arrays.asList("Plans","Enregistrements","Factures","Miniatures","Photographies").contains(parts[0]);
+                            Uri dest=null;java.io.OutputStream out=null;String expected=null;
+                            if(media){
+                                if(!parts[1].matches("[a-f0-9]{64}\\.[a-z0-9]+"))throw new Exception("Nom média invalide");
+                                expected=parts[1].substring(0,64);
+                                dest=file(parts[0],parts[1],false,"");
+                                if(dest!=null){
+                                    if(!expected.equals(digestDocument(dest)))throw new Exception("Média existant altéré : "+parts[1]);
+                                    reused++;
+                                }else{
+                                    dest=file(parts[0],parts[1],true,"application/octet-stream");created.add(dest);
+                                    out=getContext().getContentResolver().openOutputStream(dest,"wt");
+                                    if(out==null)throw new Exception("Écriture impossible");
+                                }
+                            }
+                            java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+                            try(java.io.OutputStream target=out){
+                                int n;while((n=zip.read(buf))!=-1){
+                                    total+=n;if(total>100L*1024*1024*1024)throw new Exception("Archive trop volumineuse");
+                                    if(media){digest.update(buf,0,n);if(target!=null)target.write(buf,0,n);}
+                                }
+                            }
+                            if(media){
+                                if(!expected.equals(archiveHex(digest.digest()))||!expected.equals(digestDocument(dest)))throw new Exception("Média altéré : "+path);
+                                if(out!=null)restored++;
+                            }
+                            zip.closeEntry();
+                        }
+                    }
+                }
+                JSObject result=new JSObject();result.put("restored",restored);result.put("reused",reused);call.resolve(result);
+            }catch(Exception e){
+                for(Uri u:created)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),u);}catch(Exception ignored){}
+                call.reject(e.getMessage(),e);
+            }
+        }).start();
+    }
+    private String digestDocument(Uri uri) throws Exception{
+        java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+        try(java.io.InputStream in=getContext().getContentResolver().openInputStream(uri)){
+            if(in==null)throw new Exception("Lecture impossible");
+            byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)digest.update(buf,0,n);
+        }
+        return archiveHex(digest.digest());
+    }
     private static String archiveHex(byte[] bytes){
         StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();
     }

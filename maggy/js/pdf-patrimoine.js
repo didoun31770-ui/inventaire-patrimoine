@@ -172,13 +172,24 @@
     }
     return result;
   }
+  async function recap(doc,items,rooms,levels,info){
+    const {StandardFonts,rgb}=api(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+    const ink=rgb(.32,.42,.47),money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n).replace(/[\u202f\u00a0]/g,' ')+' EUR';
+    let page,y,first;
+    function next(){page=doc.addPage([595.28,841.89]);first??=page;page.drawText('Récapitulatif patrimonial',{x:40,y:790,size:23,font:bold,color:ink});y=745;}
+    function row(label,objects,face=font){if(y<85)next();const values=objects.filter(o=>o.estimate!==null&&o.estimate!==undefined&&String(o.estimate).trim()!==''&&Number.isFinite(Number(o.estimate)));const suffix=objects.length+' objet(s)'+(info.showEstimate?' | '+money(values.reduce((a,o)=>a+Number(o.estimate),0))+' | '+(objects.length-values.length)+' non estimé(s)':'');let t=String(label).replace(/[\r\n]/g,' ');while(t.length&&face.widthOfTextAtSize(t,11)>500)t=t.slice(0,-1);page.drawText(t,{x:40,y,size:11,font:face,color:ink});y-=17;page.drawText(suffix,{x:55,y,size:10,font,color:ink});y-=25;}
+    next();row('Total général',items,bold);
+    if(info.showRoom)for(const group of hierarchy(items,rooms,levels)){row(group.level,group.rooms.flatMap(r=>r.items),bold);for(const room of group.rooms)row(room.name,room.items);}
+    if(y<90)next();page.drawText('Total des seules estimations renseignées, si autorisées.',{x:40,y,size:10,font,color:ink});
+    return first;
+  }
   async function assemble({items,rooms,levels,info,read,render,includeInvoices}){
     const {PDFDocument,StandardFonts,rgb}=api();
     const doc=await PDFDocument.create();
     const font=await doc.embedFont(StandardFonts.Helvetica);
     const ink=rgb(.32,.42,.47);
     await cover(doc,{...info,count:items.length,invoices:includeInvoices});
-    const groups=hierarchy(items,rooms,levels);
+    const groups=hierarchy(items,info.showRoom===false?[]:rooms,levels);
     const entries=[],outline=[],objects=new Map(),footers=[];
     const invoices=includeInvoices?await collectInvoices(items,read):[];
     const byObject=new Map();
@@ -203,6 +214,7 @@
         }
       }
     }
+    if(info.includeRecap){const target=await recap(doc,items,rooms,levels,info);const node={title:'Récapitulatif patrimonial',target};outline.push(node);entries.push({...node,depth:0,node});}
     const annex=await annexes(doc,invoices);
     if(annex.length){
       const node={title:'Annexes — Factures et justificatifs',target:annex[0].divider,children:annex.map(a=>({title:a.label,target:a.divider}))};

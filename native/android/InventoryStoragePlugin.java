@@ -272,7 +272,7 @@ public class InventoryStoragePlugin extends Plugin {
                 if(c==null)throw new Exception("Dossier inaccessible");
                 while(c.moveToNext()){
                     String name=c.getString(0);
-                    if(name!=null&&name.matches("Import-[a-f0-9-]{36}\\.zip")&&!DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1))){
+                    if(name!=null&&name.matches("(?:Import|Export-en-cours)-[a-f0-9-]{36}\\.zip")&&!DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1))){
                         JSObject item=new JSObject();item.put("name",name);item.put("size",c.isNull(2)?-1:c.getLong(2));files.put(item);
                     }
                 }
@@ -283,7 +283,7 @@ public class InventoryStoragePlugin extends Plugin {
     @PluginMethod public void discardImportedArchive(PluginCall call){
         try{
             String name=call.getString("name","");
-            if(!name.matches("Import-[a-f0-9-]{36}\\.zip"))throw new Exception("Seules les copies temporaires peuvent être supprimées");
+            if(!name.matches("(?:Import|Export-en-cours)-[a-f0-9-]{36}\\.zip"))throw new Exception("Seules les copies temporaires peuvent être supprimées");
             Uri uri=file("Sauvegardes",name,false,"");
             if(uri!=null&&!DocumentsContract.deleteDocument(getContext().getContentResolver(),uri))throw new Exception("Suppression impossible");
             call.resolve();

@@ -38,8 +38,9 @@
     return [page];
   }
   function link(doc,page,rect,target){
+    const destination=target.page?[target.page.ref,api().PDFName.of('XYZ'),null,target.y,null]:[target.ref,api().PDFName.of('Fit')];
     const {PDFName,PDFArray}=api();
-    const annotation=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:rect,Border:[0,0,0],Dest:[target.ref,PDFName.of('Fit')]});
+    const annotation=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:rect,Border:[0,0,0],Dest:destination});
     const ref=doc.context.register(annotation);
     let annotations=page.node.lookupMaybe(PDFName.of('Annots'),PDFArray);
     if(!annotations){annotations=doc.context.obj([]);page.node.set(PDFName.of('Annots'),annotations);}
@@ -119,7 +120,7 @@
       let total=0;
       nodes.forEach((node,i)=>{
         const child=build(node.children||[],refs[i]);
-        const obj=ctx.obj({Title:PDFHexString.fromText(node.title),Parent:parent,Dest:[node.target.ref,PDFName.of('Fit')]});
+        const obj=ctx.obj({Title:PDFHexString.fromText(node.title),Parent:parent,Dest:node.target.page?[node.target.page.ref,PDFName.of('XYZ'),null,node.target.y,null]:[node.target.ref,PDFName.of('Fit')]});
         if(i)obj.set(PDFName.of('Prev'),refs[i-1]);
         if(i+1<refs.length)obj.set(PDFName.of('Next'),refs[i+1]);
         if(child.count){obj.set(PDFName.of('First'),child.first);obj.set(PDFName.of('Last'),child.last);obj.set(PDFName.of('Count'),ctx.obj(child.count));}
@@ -195,7 +196,7 @@
     const font=await doc.embedFont(StandardFonts.Helvetica);
     const ink=rgb(.32,.42,.47);
     await cover(doc,{...info,count:items.length,invoices:includeInvoices});
-    const groups=hierarchy(items,info.showRoom===false?[]:rooms,levels);
+    const groups=info.showRoom===false?[{level:'Inventaire',rooms:[{name:'Objets',items:items.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr'))}]}]:hierarchy(items,rooms,levels);
     const entries=[],outline=[],objects=new Map(),footers=[];
     const invoices=includeInvoices?await collectInvoices(items,read):[];
     const byObject=new Map();
@@ -217,7 +218,7 @@
       if(info.showEstimate)page.drawText('Estimation : '+(item.estimate!=null&&String(item.estimate).trim()!==''&&Number.isFinite(Number(item.estimate))?Number(item.estimate).toFixed(0)+' EUR':'Non renseignée'),{x,y:y-56,size:11,font,color:ink});
       const invoice=byObject.get(item.id);
       if(invoice!==undefined){const label='Voir le justificatif '+(invoice+1);page.drawText(label,{x,y:y-72,size:10,font,color:ink});summaryLinks.push({page,rect:[x,y-75,x+font.widthOfTextAtSize(label,10),y-60],invoice});}
-      page.drawLine({start:{x:40,y:y-92},end:{x:555,y:y-92},thickness:.5,color:rgb(.8,.8,.8)});summaryY-=108;return page;
+      page.drawLine({start:{x:40,y:y-92},end:{x:555,y:y-92},thickness:.5,color:rgb(.8,.8,.8)});summaryY-=108;return {page,y:y+15};
     }
     // Reserve destinations before composing the contents; reorder pages afterwards.
     for(const group of groups){
@@ -227,7 +228,7 @@
         const roomNode={title:room.name,children:[]};
         levelNode.children.push(roomNode);entries.push({...roomNode,depth:1,node:roomNode});
         for(const item of room.items){
-          if(info.presentation==='summary'){const page=await summaryRow(item,group,room);const node={title:safe(item.name||'Objet'),target:page};roomNode.children.push(node);entries.push({...node,depth:2,node});roomNode.target??=page;levelNode.target??=page;objects.set(item.id,page);continue;}
+          if(info.presentation==='summary'){const destination=await summaryRow(item,group,room),page=destination.page;const node={title:safe(item.name||'Objet'),target:destination};roomNode.children.push(node);entries.push({...node,depth:2,node});roomNode.target??=page;levelNode.target??=page;objects.set(item.id,destination);continue;}
           const source=await PDFDocument.load(await render(item));
           const copied=await doc.copyPages(source,source.getPageIndices());
           if(!copied.length)throw new Error('Fiche vide : '+item.name);
@@ -253,7 +254,7 @@
     for(const page of tocPages){doc.removePage(doc.getPages().indexOf(page));doc.insertPage(1+tocPages.indexOf(page),page);}
     for(const p of toc.pending){
       link(doc,p.page,p.rect,p.target);
-      if(p.number){const n=String(doc.getPages().indexOf(p.target)+1);p.page.drawText(n,{x:550-font.widthOfTextAtSize(n,p.size),y:p.y,size:p.size,font,color:ink});}
+      if(p.number){const n=String(doc.getPages().indexOf(p.target.page||p.target)+1);p.page.drawText(n,{x:550-font.widthOfTextAtSize(n,p.size),y:p.y,size:p.size,font,color:ink});}
     }
     function navigation(page,label,x,y,target){
       page.drawText(label,{x,y,size:10,font,color:ink});

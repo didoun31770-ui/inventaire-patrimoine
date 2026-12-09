@@ -75,3 +75,6 @@ Le moteur conserve les identifiants uniques pour les regroupements et utilise un
 
 ## Mémoire des plans Android
 Suppression du préchargement systématique à l’accueil : résolution à la demande dans les cartes et exports. Les lectures simultanées d’une même référence sont mutualisées. Les URL objet des plans remplacés ou absents après restauration sont révoquées. Les plans actifs déjà consultés restent en cache pour préserver les fenêtres de rapport ouvertes ; mesure réelle de mémoire et de latence à effectuer.
+
+## Test de restauration combinée
+Le test du coordinateur natif couvre maintenant identité personnalisée, deux bâtiments avec niveaux homonymes, pièces, objets, propriétaire personnalisé et plan partagé, avec déduplication par dossier et référence. Le stockage simulé distingue les dossiers. Il vérifie la restitution des métadonnées et la lecture des médias, sans Data URI dans le snapshot. Le ZIP physique et la restauration sur Android restent à valider.

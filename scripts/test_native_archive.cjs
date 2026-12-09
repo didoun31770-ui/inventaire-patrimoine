@@ -4,14 +4,16 @@ const {webcrypto}=require('node:crypto');
 const source=fs.readFileSync('maggy/js/inventory-disk.js','utf8');
 async function run(){
  const calls=[],stored=new Map();
+ const storageKey=x=>x.folder+'/'+x.name;
  let fail=false, digest='a'.repeat(64);
  const snapshot={version:1,rooms:[{id:'r',name:'Salon'}],items:[{id:'i',name:'Table',room:'r'}],plans:{}};
+ let restoreFixture=snapshot;
  const api={
- verifyMediaArchive:async()=>({verified:true,metadata:JSON.stringify(snapshot),archiveDigest:digest,missingBytes:0}),
+ verifyMediaArchive:async()=>({verified:true,metadata:JSON.stringify(restoreFixture),archiveDigest:digest,missingBytes:0}),
  restoreArchiveMedia:async args=>{calls.push('restore');assert.equal(args.archiveDigest,digest);if(fail)throw Error('restore failed')},
  verifyStoredMedia:async()=>({verified:true}),
- write:async x=>{calls.push('write');stored.set(x.name,x.bytes)},
- read:async x=>({exists:stored.has(x.name),bytes:stored.get(x.name)})
+ write:async x=>{calls.push('write');stored.set(storageKey(x),x.bytes)},
+ read:async x=>({exists:stored.has(storageKey(x)),bytes:stored.get(storageKey(x))})
  };
  const window={Capacitor:{isNativePlatform:()=>true,Plugins:{InventoryStorage:api}}};
  new Function('window','crypto',source)(window,webcrypto);
@@ -43,10 +45,21 @@ async function run(){
  assert.deepEqual(archive.state.identity,withLogo.identity);
  assert.deepEqual(archive.media,[logo]);
  assert.equal(JSON.stringify(archive.state).includes('data:'),false);
+ const complete={...snapshot,identity:{appName:'Inventaire test',propertyName:'Patrimoine test',logo},propertyBuildings:[{id:'b1',name:'Maison'},{id:'b2',name:'Grange'}],propertyLevels:[{id:'l1',buildingId:'b1',name:'RDC'},{id:'l2',buildingId:'b2',name:'RDC'}],rooms:[{id:'r',name:'Salon',level:'l1'},{id:'s',name:'Atelier',level:'l2'}],items:[{id:'i',name:'Table',room:'r'},{id:'j',name:'Outil',room:'s'}],plans:{l1:plan,l2:plan},planRevision:{l1:12,l2:12},customOwners:[{id:'owner1',name:'SCI test',kind:'company'}]};
+ const full=await disk.archiveSnapshot(complete);
+ assert.deepEqual(full.state,complete);
+ assert.equal(full.media.length,2);
+ assert.equal(JSON.stringify(full.state).includes('data:'),false);
+ restoreFixture=full.state;
+ const restored=await disk.restoreArchive('test.zip',()=>true);
+ assert.deepEqual(restored,complete);
+ assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(restored.identity.logo)).arrayBuffer()),bytes);
+ assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(restored.plans.l2)).arrayBuffer()),bytes);
+ restoreFixture=snapshot;
  await assert.rejects(disk.storeImageBlob(new Blob(['invalid'],{type:'image/png'})),/Format image invalide/);
- stored.set(logo.name,btoa('corrupted'));
+ stored.set(storageKey(logo),btoa('corrupted'));
  await assert.rejects(disk.resolveImageBlob(logo),/Image altérée/);
- stored.delete(logo.name);
+ stored.delete(storageKey(logo));
  await assert.rejects(disk.resolveImageBlob(logo),/Image manquante/);
  console.log('Native archive coordinator: cancellation, failure, success and snapshot passed');
 }

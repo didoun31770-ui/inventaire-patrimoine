@@ -185,8 +185,10 @@ public class InventoryStoragePlugin extends Plugin {
                     }
                 }
                 if(sizeKnown)requireArchiveSpace(required);
-                String name="Inventaire-Maggy-"+java.util.UUID.randomUUID()+".zip";
-                dest=file("Sauvegardes",name,true,"application/zip");
+                String token=java.util.UUID.randomUUID().toString();
+                String name="Inventaire-Maggy-"+token+".zip";
+                String temporary="Export-en-cours-"+token+".zip";
+                dest=file("Sauvegardes",temporary,true,"application/zip");
                 org.json.JSONArray manifest=new org.json.JSONArray();
                 java.util.HashSet<String> seen=new java.util.HashSet<>();
                 try(java.io.OutputStream raw=getContext().getContentResolver().openOutputStream(dest,"wt")){
@@ -235,6 +237,9 @@ public class InventoryStoragePlugin extends Plugin {
                         zip.write(new org.json.JSONObject().put("format",2).put("files",manifest).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));zip.closeEntry();
                     }
                 }
+                Uri renamed=DocumentsContract.renameDocument(getContext().getContentResolver(),dest,name);
+                if(renamed==null)throw new Exception("Finalisation de l’archive impossible");
+                dest=renamed;
                 JSObject result=new JSObject();result.put("folder","Sauvegardes");result.put("name",name);result.put("mediaCount",media.length());call.resolve(result);
             }catch(Exception e){
                 if(dest!=null)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),dest);}catch(Exception ignored){}

@@ -229,32 +229,33 @@
       for(const page of new Set([a.divider,...a.returns.map(r=>r.page)]))navigation(page,'Retour au sommaire',35,35,toc.first);
       // Original invoice pages are not painted over; use a PDF link annotation
       // in the bottom margin to return to the association page.
-      for(const page of a.pages){const box=page.getMediaBox(),crop=page.getCropBox(),angle=((page.getRotation().angle%360)+360)%360;
-        // Preserve the copied page and its original visible crop; add a separate navigation strip.
-        const margin=42;
+      for(const page of a.pages){const crop=page.getCropBox(),angle=((page.getRotation().angle%360)+360)%360;
+        const {degrees}=api(),margin=48;
         const x=crop.x,y=crop.y,w=crop.width,h=crop.height;
-        if(angle===0&&x===box.x&&y===box.y&&w===box.width&&h===box.height){
-          page.setMediaBox(x,y-margin,w,h+margin);
-          page.setCropBox(x,y-margin,w,h+margin);
-          navigation(page,'Retour aux objets associés',x+12,y-17,a.divider);
-          navigation(page,'Sommaire',x+12,y-32,toc.first);
-        }else{
-          // Rotated or cropped originals remain untouched pending dedicated layout tests.
-          link(doc,page,[x,y,x+w,y+Math.min(24,h)],a.divider);
-        }}
+        // Coordinates in the displayed orientation, with a new strip below the original crop.
+        const map=(u,v)=>angle===90?[x+w-v,y+u]:angle===180?[x+w-u,y+h-v]:angle===270?[x+v,y+h-u]:[x+u,y+v];
+        const width=angle===90||angle===270?h:w;
+        const corners=[map(0,-margin),map(width,-margin),map(0,0),map(width,0)];
+        const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
+        const left=Math.min(...xs),bottom=Math.min(...ys),right=Math.max(...xs),top=Math.max(...ys);
+        const nx=Math.min(x,left),ny=Math.min(y,bottom),nw=Math.max(x+w,right)-nx,nh=Math.max(y+h,top)-ny;
+        page.setMediaBox(nx,ny,nw,nh);page.setCropBox(nx,ny,nw,nh);
+        page.drawRectangle({x:left,y:bottom,width:right-left,height:top-bottom,color:rgb(1,1,1)});
+        function strip(label,u,v,target){
+          const [tx,ty]=map(u,v),size=9,len=font.widthOfTextAtSize(label,size);
+          page.drawText(label,{x:tx,y:ty,size,font,color:ink,rotate:degrees(angle)});
+          if(target){const pts=[map(u,v-3),map(u+len,v+10)];link(doc,page,[Math.min(pts[0][0],pts[1][0]),Math.min(pts[0][1],pts[1][1]),Math.max(pts[0][0],pts[1][0]),Math.max(pts[0][1],pts[1][1])],target);}
+        }
+        strip('Retour aux objets associés',8,-14,a.divider);
+        strip('Sommaire',8,-28,toc.first);
+        strip((doc.getPages().indexOf(page)+1)+' / '+doc.getPageCount(),8,-41);
+      }
     }
     bookmarks(doc,[{title:'Sommaire',target:toc.first},...outline]);
     const pages=doc.getPages();
     for(const [i,page] of pages.entries()){
       const original=annex.some(a=>a.pages.includes(page));
-      if(original){
-        const b=page.getMediaBox(),c=page.getCropBox();
-        if(page.getRotation().angle%360===0&&b.y===c.y&&b.height===c.height&&b.y<0){
-          const n=(i+1)+' / '+pages.length;
-          page.drawText(n,{x:b.x+b.width-12-font.widthOfTextAtSize(n,10),y:b.y+10,size:10,font,color:ink});
-        }
-        continue;
-      }
+      if(original)continue;
       const label=(i+1)+' / '+pages.length;
       page.drawText(label,{x:page.getWidth()-35-font.widthOfTextAtSize(label,10),y:15,size:10,font,color:ink});
     }

@@ -105,7 +105,7 @@
       for(const t of lines){
         if(y<65)next();
         page.drawText(t,{x,y,size,font:face,color:ink});
-        pending.push({page,rect:[x,y-3,550,y+size],target:entry.target});
+        pending.push({page,rect:[x,y-3,550,y+size],target:entry.target,number: t===lines[0],y,size});
         y-=size+8;
       }
     }
@@ -212,7 +212,10 @@
     const toc=await contents(doc,entries.map(e=>({...e,target:e.node.target})));
     const tocPages=doc.getPages().slice(doc.getPages().indexOf(toc.first));
     for(const page of tocPages){doc.removePage(doc.getPages().indexOf(page));doc.insertPage(1+tocPages.indexOf(page),page);}
-    for(const p of toc.pending)link(doc,p.page,p.rect,p.target);
+    for(const p of toc.pending){
+      link(doc,p.page,p.rect,p.target);
+      if(p.number){const n=String(doc.getPages().indexOf(p.target)+1);p.page.drawText(n,{x:550-font.widthOfTextAtSize(n,p.size),y:p.y,size:p.size,font,color:ink});}
+    }
     function navigation(page,label,x,y,target){
       page.drawText(label,{x,y,size:10,font,color:ink});
       link(doc,page,[x,y-3,x+font.widthOfTextAtSize(label,10),y+12],target);
@@ -243,7 +246,15 @@
     bookmarks(doc,[{title:'Sommaire',target:toc.first},...outline]);
     const pages=doc.getPages();
     for(const [i,page] of pages.entries()){
-      if(annex.some(a=>a.pages.includes(page)))continue;
+      const original=annex.some(a=>a.pages.includes(page));
+      if(original){
+        const b=page.getMediaBox(),c=page.getCropBox();
+        if(page.getRotation().angle%360===0&&b.y===c.y&&b.height===c.height&&b.y<0){
+          const n=(i+1)+' / '+pages.length;
+          page.drawText(n,{x:b.x+b.width-12-font.widthOfTextAtSize(n,10),y:b.y+10,size:10,font,color:ink});
+        }
+        continue;
+      }
       const label=(i+1)+' / '+pages.length;
       page.drawText(label,{x:page.getWidth()-35-font.widthOfTextAtSize(label,10),y:15,size:10,font,color:ink});
     }

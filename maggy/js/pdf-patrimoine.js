@@ -82,5 +82,53 @@
     centered(info.invoices?'Avec justificatifs':'Sans justificatifs',390,14,font);
     return page;
   }
-  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover});
+  async function contents(doc,entries){
+    const {StandardFonts,rgb}=api();
+    const font=await doc.embedFont(StandardFonts.Helvetica);
+    const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+    const ink=rgb(.32,.42,.47);
+    const pending=[];let page,y;
+    function next(){page=doc.addPage([595.28,841.89]);page.drawText('Sommaire',{x:40,y:790,size:25,font:bold,color:ink});y=748;}
+    next();
+    for(const entry of entries){
+      const size=entry.depth===0?15:entry.depth===1?12:10;
+      const face=entry.depth<2?bold:font,x=40+entry.depth*18;
+      const words=String(entry.title).replace(/[\r\n]+/g,' ').split(/\s+/);
+      const lines=[];let line='';
+      for(const word of words){
+        for(const ch of (line?' ':'')+word){
+          if(face.widthOfTextAtSize(line+ch,size)>465-entry.depth*18){lines.push(line);line='';}
+          line+=ch;
+        }
+      }
+      if(line)lines.push(line);
+      for(const t of lines){
+        if(y<65)next();
+        page.drawText(t,{x,y,size,font:face,color:ink});
+        pending.push({page,rect:[x,y-3,550,y+size],target:entry.target});
+        y-=size+8;
+      }
+    }
+    return {first:pending[0]?.page||page,pending};
+  }
+  function bookmarks(doc,entries){
+    const {PDFName,PDFHexString}=api(),ctx=doc.context;
+    const root=ctx.obj({Type:'Outlines'}),rootRef=ctx.register(root);
+    function build(nodes,parent){
+      const refs=nodes.map(()=>ctx.nextRef());
+      let total=0;
+      nodes.forEach((node,i)=>{
+        const child=build(node.children||[],refs[i]);
+        const obj=ctx.obj({Title:PDFHexString.fromText(node.title),Parent:parent,Dest:[node.target.ref,PDFName.of('Fit')]});
+        if(i)obj.set(PDFName.of('Prev'),refs[i-1]);
+        if(i+1<refs.length)obj.set(PDFName.of('Next'),refs[i+1]);
+        if(child.count){obj.set(PDFName.of('First'),child.first);obj.set(PDFName.of('Last'),child.last);obj.set(PDFName.of('Count'),ctx.obj(child.count));}
+        ctx.assign(refs[i],obj);total+=1+child.count;
+      });
+      return {first:refs[0],last:refs[refs.length-1],count:total};
+    }
+    const result=build(entries,rootRef);
+    if(result.count){root.set(PDFName.of('First'),result.first);root.set(PDFName.of('Last'),result.last);root.set(PDFName.of('Count'),ctx.obj(result.count));doc.catalog.set(PDFName.of('Outlines'),rootRef);}
+  }
+  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover,contents,bookmarks});
 })(globalThis);

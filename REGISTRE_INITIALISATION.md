@@ -37,3 +37,6 @@ Le cache PWA est propre au profil et au périmètre de déploiement. Seuls les p
 
 ## Libellés des lieux
 Les identifiants internes des niveaux restent stables. Les sélecteurs de pièces et les rapports utilisent le libellé bâtiment · niveau, puis la pièce. Aucun champ supplémentaire à saisir. Vérifier les exports et filtres avec deux bâtiments comportant chacun un RDC, ainsi que les anciens niveaux Maggy.
+
+## Typologie des propriétaires
+Les propriétaires personnalisés peuvent être qualifiés de personne physique, personne morale, propriété conjointe ou type non précisé. Les anciens enregistrements sans type restent valides. Le type est facultatif dans l’assistant. Une propriété conjointe est actuellement un libellé de propriétaire, pas une ventilation juridique de quotes-parts. Les bénéficiaires restent distincts. Tests de persistance et de restauration à réaliser.

@@ -508,8 +508,10 @@ async function nativeArchive179(mode){
   if(mode==='restore'){
    progress('Sélection du ZIP…');
    const selected=await api.chooseArchive();
+   try{
    const next=await InventoryDisk.restoreArchive(selected.name,summary=>confirm('Remplacer l’inventaire par '+summary.items+' objet(s) et '+summary.rooms+' pièce(s) ?'),progress);
    if(next){state=next;home();alert('Restauration terminée.')}
+   }finally{try{await api.discardImportedArchive({name:selected.name})}catch(e){alert('Copie temporaire à supprimer : '+selected.name+' — '+e.message)}}
   }else{
    progress('Préparation des références…');
    const snapshot=await InventoryDisk.archiveSnapshot(state);

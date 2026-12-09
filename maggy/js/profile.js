@@ -2005,5 +2005,12 @@ window.InventoryProfile = {
     "both",
     "none"
   ],
-  "legacyCastleMigrations": true
+  "legacyCastleMigrations": true,
+  "assets": {
+    "logo": "images/logos/logo.png",
+    "favicon": "images/logos/favicon.png",
+    "touchIcon": "images/pwa/icon.png"
+  },
+  "storageFolder": "Inventaire Maggy",
+  "archivePrefix": "Inventaire-Maggy"
 };

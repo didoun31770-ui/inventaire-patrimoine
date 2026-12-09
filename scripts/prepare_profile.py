@@ -12,8 +12,13 @@ if not source.is_file():
 profile=json.loads(source.read_text())
 assert profile["id"]==selected
 p.write_text("window.InventoryProfile = "+json.dumps(profile,ensure_ascii=False,indent=2)+";\n")
-# Restore the original Maggy artwork from the canonical profile assets.
-# Keep the legacy web paths stable until the web root migration is complete.
+# Assemble profile-specific artwork into the disposable web root.
+import shutil
+for folder in ('logos','plans','pwa'):
+    target=Path('core/images')/folder
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
 if profile["id"] == "maggy":
     import shutil
     source = Path("profiles/maggy/assets")

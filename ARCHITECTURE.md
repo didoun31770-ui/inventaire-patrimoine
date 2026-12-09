@@ -11,7 +11,7 @@ La branche dev-apk-android est hors périmètre. Référence préservée : 5a1fd
 - tests/ : validation des profils, stockage, restauration, ressources et non-régression.
 
 ## Migration progressive
-Le répertoire core/ est désormais le répertoire web de compilation sur la branche générique. Les chemins relatifs internes sont conservés ; scripts, workflows et tests utilisent core/. Les ressources Maggy présentes dans core/ restent provisoires jusqu’au prochain lot d’assemblage. Chaque profil possède une identité Android, une base locale et des sauvegardes distinctes. Aucun média utilisateur dans le dépôt. Aucune image Base64 ou Data URI dans le code source.
+Le répertoire core/ est désormais le répertoire web de compilation sur la branche générique. Les chemins relatifs internes sont conservés ; scripts, workflows et tests utilisent core/. Les logos, plans et icônes Maggy sont exclusivement conservés dans profiles/maggy/assets/ ; prepare_profile.py assemble les ressources dans core/ lors de la compilation. L’audit assemble Maggy avant de lancer Chromium. Chaque profil possède une identité Android, une base locale et des sauvegardes distinctes. Aucun média utilisateur dans le dépôt. Aucune image Base64 ou Data URI dans le code source.
 
 ## Validation
 Vérifier la référence de la branche originale avant et après chaque lot de restructuration. Compiler Maggy et Vierge séparément sur la branche générique, contrôler les ressources et tester les parcours réels avant diffusion.

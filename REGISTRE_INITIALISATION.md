@@ -63,3 +63,6 @@ Les contrôles de création et de renommage refusent les doublons de bâtiments 
 
 ## Plans : stockage binaire préparatoire
 Le stockage d’images natif accepte désormais explicitement le dossier Plans, avec les mêmes contrôles PNG/JPEG et SHA-256 que les logos. Tests ajoutés pour la référence par niveau et son inclusion dans l’archive. L’importateur historique et ses consommateurs synchrones ne sont pas encore remplacés ; WebP et PWA restent à traiter. Aucun plan Maggy modifié.
+
+## Plans binaires : raccordement initial Android
+Les imports PNG/JPEG natifs utilisent le dossier Plans et des références vérifiées. L’affichage cartographique résout les références en URL objet ; les plans historiques restent lisibles. Le JSON portable est bloqué si un plan binaire est présent. Les PDF synchrones peuvent encore manquer un plan avant la fin du préchargement ; correction et tests nécessaires. WebP et PWA conservent provisoirement le mécanisme historique, à remplacer. Gestion de la durée de vie du cache à finaliser.

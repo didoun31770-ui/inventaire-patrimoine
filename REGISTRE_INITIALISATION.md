@@ -51,3 +51,6 @@ Le nom est modifiable dans Réglages → Identité du patrimoine et stocké dans
 Deux fonctions natives permettent d’enregistrer et relire une image PNG/JPEG par référence et empreinte SHA-256, sans Data URI. Limite provisoire 10 Mo. Le pont Android existant transporte les octets encodés, sans les intégrer au code ni aux métadonnées. Avant activation de l’import, adapter les sauvegardes portables historiques qui hydratent les références en Data URI, et prévoir le stockage PWA. Aucun changement de logo utilisateur n’est encore activé.
 
 Tests automatisés ajoutés au coordinateur d’archives natives : référence du logo dans les métadonnées, présence dans la liste des médias, lecture binaire, refus d’un format invalide, détection d’altération et de fichier manquant. Exécution CI à confirmer. Ce test ne constitue pas encore une restauration ZIP réelle sur Android.
+
+## Import du logo Android
+Import PNG/JPEG activé dans Identité du patrimoine sur Android uniquement, avec décodage préalable, stockage par référence, affichage via URL objet et réutilisation dans les PDF modernes et les deux moteurs canvas. Le JSON portable historique est bloqué en présence d’un logo personnalisé avec indication d’utiliser le ZIP natif, pour éviter une conversion Data URI. PWA et tests de bout en bout restent à réaliser.

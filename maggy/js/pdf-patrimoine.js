@@ -71,7 +71,7 @@
     const ink=rgb(.32,.42,.47);
     page.drawRectangle({x:0,y:0,width:595.28,height:841.89,color:rgb(.97,.95,.91)});
     if(info.logo){
-      const image=await doc.embedPng(info.logo);
+      const image=await (info.logoMime==='image/jpeg'?doc.embedJpg(info.logo):doc.embedPng(info.logo));
       const size=image.scale(Math.min(200/image.width,150/image.height));
       page.drawImage(image,{x:(595.28-size.width)/2,y:650,...size});
     }

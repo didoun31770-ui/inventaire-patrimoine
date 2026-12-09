@@ -156,6 +156,60 @@ public class InventoryStoragePlugin extends Plugin {
             JSObject result=new JSObject();result.put("folder","Sauvegardes");result.put("name",name);result.put("size",size);result.put("sha256",hex.toString());call.resolve(result);
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+
+    @PluginMethod public void streamMediaArchive(PluginCall call){
+        final JSArray media=call.getArray("media");
+        final String metadata=call.getString("metadata");
+        if(media==null||metadata==null){call.reject("Instantané absent");return;}
+        new Thread(()->{
+            Uri dest=null;
+            try{
+                String name="Inventaire-Maggy-"+java.util.UUID.randomUUID()+".zip";
+                dest=file("Sauvegardes",name,true,"application/zip");
+                org.json.JSONArray manifest=new org.json.JSONArray();
+                java.util.HashSet<String> seen=new java.util.HashSet<>();
+                try(java.io.OutputStream raw=getContext().getContentResolver().openOutputStream(dest,"wt")){
+                    if(raw==null)throw new Exception("Écriture impossible");
+                    try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(raw))){
+                        zip.setLevel(0);
+                        byte[] meta=metadata.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        String metaPath="Donnees/inventaire-references.json";
+                        zip.putNextEntry(new java.util.zip.ZipEntry(metaPath));zip.write(meta);zip.closeEntry();
+                        manifest.put(new org.json.JSONObject().put("path",metaPath).put("size",meta.length).put("sha256",archiveHex(java.security.MessageDigest.getInstance("SHA-256").digest(meta))));
+                        byte[] buf=new byte[65536];
+                        for(int i=0;i<media.length();i++){
+                            org.json.JSONObject ref=media.getJSONObject(i);
+                            String folder=ref.getString("folder"),filename=ref.getString("name"),expected=ref.getString("digest");
+                            if(!java.util.Arrays.asList("Plans","Enregistrements","Factures","Miniatures","Photographies").contains(folder)||!expected.matches("[a-f0-9]{64}")||!filename.matches("[a-f0-9]{64}\\.[a-z0-9]+")||!filename.startsWith(expected+"."))throw new Exception("Référence média invalide");
+                            String path=folder+"/"+filename;
+                            if(!seen.add(path))throw new Exception("Référence dupliquée");
+                            Uri src=file(folder,filename,false,"");
+                            if(src==null)throw new Exception("Média absent : "+filename);
+                            java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");long size=0;
+                            zip.putNextEntry(new java.util.zip.ZipEntry(path));
+                            try(java.io.InputStream in=getContext().getContentResolver().openInputStream(src)){
+                                if(in==null)throw new Exception("Lecture impossible");
+                                int n;while((n=in.read(buf))!=-1){zip.write(buf,0,n);digest.update(buf,0,n);size+=n;}
+                            }
+                            zip.closeEntry();
+                            String hash=archiveHex(digest.digest());
+                            if(!expected.equals(hash))throw new Exception("Média altéré : "+filename);
+                            manifest.put(new org.json.JSONObject().put("path",path).put("size",size).put("sha256",hash));
+                        }
+                        zip.putNextEntry(new java.util.zip.ZipEntry("manifeste-integrite.json"));
+                        zip.write(new org.json.JSONObject().put("format",2).put("files",manifest).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));zip.closeEntry();
+                    }
+                }
+                JSObject result=new JSObject();result.put("folder","Sauvegardes");result.put("name",name);result.put("mediaCount",media.length());call.resolve(result);
+            }catch(Exception e){
+                if(dest!=null)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),dest);}catch(Exception ignored){}
+                call.reject(e.getMessage(),e);
+            }
+        }).start();
+    }
+    private static String archiveHex(byte[] bytes){
+        StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();
+    }
     @PluginMethod public void status(PluginCall call){
         JSObject out=new JSObject();out.put("root",getContext().getSharedPreferences("inventory-storage",0).getString("root",""));call.resolve(out);
     }

@@ -29,6 +29,9 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
           set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install neutral artwork renderer
+        if: matrix.profile == 'vierge'
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - name: Prepare profile identity
         run: |
           if [ '${{ matrix.profile }}' = maggy ]; then

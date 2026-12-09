@@ -12,6 +12,20 @@ if len(sys.argv)>1:
     profile=json.loads(Path("profiles",selected+".json").read_text())
     assert profile["id"]==selected
     p.write_text("window.InventoryProfile = "+json.dumps(profile,ensure_ascii=False,indent=2)+";\n")
+# Render neutral artwork only in the disposable selected-profile build.
+if profile["id"] == "vierge":
+    import subprocess
+    artwork = Path("assets/vierge/identity.svg")
+    targets = {Path("maggy/images/logos/logo.png"): 512,
+               Path("maggy/images/logos/favicon.png"): 48,
+               Path("maggy/images/pwa/icon.png"): 512,
+               Path("maggy/images/pwa/icon-maskable-512.png"): 512}
+    targets.update({Path(f"maggy/images/pwa/icon-{n}.png"): n
+                    for n in (48,72,96,128,144,152,180,192,384,512,1024)})
+    for target, size in targets.items():
+        subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size),
+                        "-o", str(target), str(artwork)], check=True)
+        assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), target
 app_id=profile["androidId"]
 assert re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}",app_id)
 assert profile["appName"].strip()

@@ -93,3 +93,6 @@ Corps de logis, grange, pigeonnier et espaces extérieurs déclarés dans le pro
 
 ## Isolation des restaurations natives
 Refus des archives ZIP d’un autre profil avant toute restauration de média ; contrôle également à l’ouverture du dossier. Les anciennes sauvegardes sans identifiant restent admissibles uniquement pour Maggy, pour préserver la compatibilité historique. Tests de refus sans écriture ajoutés. Import JSON et migration explicite à traiter séparément.
+
+## Préférences locales et import JSON
+Le chemin actif applyRestore61 contrôlait déjà profileId pour JSON, ZIP portable et archives chiffrées ; protection conservée. Clé PIN isolée par profil (clé Maggy inchangée), propriétaire par défaut isolé avec lecture historique Maggy uniquement, nom de sauvegarde JSON historique corrigé. Contrôle syntaxique réussi ; tests CI à confirmer.

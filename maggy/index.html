@@ -300,11 +300,44 @@ async function readZip61(file){
  for(let i=tail.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===tail.length){end=i;break;}
  if(end<0||v.getUint16(end+4,true)||v.getUint16(end+6,true))throw Error('ZIP invalide ou fractionné');
  const count=v.getUint16(end+10,true),size=v.getUint32(end+12,true),offset=v.getUint32(end+16,true);if(offset+size>file.size||size>32*1024*1024)throw Error('Index ZIP invalide');
- const c=new DataView(await file.slice(offset,offset+size).arrayBuffer());let pos=0,found=null;
- for(let i=0;i<count;i++){if(pos+46>c.byteLength||c.getUint32(pos,true)!==0x02014b50)throw Error('Index ZIP endommagé');let n=c.getUint16(pos+28,true),extra=c.getUint16(pos+30,true),comment=c.getUint16(pos+32,true);if(pos+46+n+extra+comment>c.byteLength)throw Error('Index ZIP tronqué');let name=new TextDecoder().decode(new Uint8Array(c.buffer,pos+46,n));if(name==='09 - Sauvegardes/inventaire.json'){if(found)throw Error('Sauvegarde en double');found={flags:c.getUint16(pos+8,true),method:c.getUint16(pos+10,true),crc:c.getUint32(pos+16,true),size:c.getUint32(pos+20,true),raw:c.getUint32(pos+24,true),offset:c.getUint32(pos+42,true)}}pos+=46+n+extra+comment;}
- if(!found)throw Error('Fichier inventaire.json absent');if(found.flags&1||found.method!==0||found.raw!==found.size)throw Error('Utilisez le ZIP original de l’application ou extrayez le JSON');
- let h=new DataView(await file.slice(found.offset,found.offset+30).arrayBuffer());if(h.byteLength!==30||h.getUint32(0,true)!==0x04034b50)throw Error('En-tête ZIP invalide');let start=found.offset+30+h.getUint16(26,true)+h.getUint16(28,true);if(start+found.size>offset)throw Error('ZIP tronqué');let data=new Uint8Array(await file.slice(start,start+found.size).arrayBuffer());if(archiveCRC(data)!==found.crc)throw Error('Contrôle d’intégrité ZIP échoué');return new TextDecoder('utf-8',{fatal:true}).decode(data);
+ const c=new DataView(await file.slice(offset,offset+size).arrayBuffer()),entries=new Map(),decoder=new TextDecoder('utf-8',{fatal:true});let pos=0;
+ for(let i=0;i<count;i++){
+  if(pos+46>c.byteLength||c.getUint32(pos,true)!==0x02014b50)throw Error('Index ZIP endommagé');
+  const n=c.getUint16(pos+28,true),extra=c.getUint16(pos+30,true),comment=c.getUint16(pos+32,true);
+  if(pos+46+n+extra+comment>c.byteLength)throw Error('Index ZIP tronqué');
+  const name=decoder.decode(new Uint8Array(c.buffer,pos+46,n));
+  if(entries.has(name))throw Error('Fichier en double : '+name);
+  entries.set(name,{flags:c.getUint16(pos+8,true),method:c.getUint16(pos+10,true),crc:c.getUint32(pos+16,true),size:c.getUint32(pos+20,true),raw:c.getUint32(pos+24,true),offset:c.getUint32(pos+42,true)});
+  pos+=46+n+extra+comment;
+ }
+ async function read(name){
+  const e=entries.get(name);if(!e)throw Error('Fichier absent : '+name);
+  if(e.flags&1||e.method!==0||e.raw!==e.size)throw Error('Utilisez le ZIP original de l’application');
+  const h=new DataView(await file.slice(e.offset,e.offset+30).arrayBuffer());
+  if(h.byteLength!==30||h.getUint32(0,true)!==0x04034b50)throw Error('En-tête ZIP invalide');
+  const n=h.getUint16(26,true),start=e.offset+30+n+h.getUint16(28,true);
+  if(start+e.size>offset||decoder.decode(await file.slice(e.offset+30,e.offset+30+n).arrayBuffer())!==name)throw Error('ZIP tronqué ou incohérent');
+  const data=new Uint8Array(await file.slice(start,start+e.size).arrayBuffer());
+  if(archiveCRC(data)!==e.crc)throw Error('Contrôle CRC échoué : '+name);
+  return data;
+ }
+ const manifest='09 - Sauvegardes/manifeste-integrite.json',snapshot='09 - Sauvegardes/inventaire.json',prefix='00 - Application et documentation/';
+ if(entries.has(manifest)||[...entries.keys()].some(n=>n.startsWith(prefix))){
+  const m=JSON.parse(decoder.decode(await read(manifest)));
+  if(m.format!==1||!Array.isArray(m.files))throw Error('Manifeste invalide');
+  const seen=new Set();
+  for(const f of m.files){
+   if(!f||typeof f.path!=='string'||f.path===manifest||f.path.endsWith('/')||seen.has(f.path)||!Number.isSafeInteger(f.size)||f.size<0||!/^[a-f0-9]{64}$/.test(f.sha256))throw Error('Entrée de manifeste invalide');
+   seen.add(f.path);const data=await read(f.path);
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
+   if(data.length!==f.size||hash!==f.sha256)throw Error('Fichier altéré : '+f.path);
+  }
+  for(const name of entries.keys())if(!name.endsWith('/')&&name!==manifest&&!seen.has(name))throw Error('Fichier non déclaré : '+name);
+  for(const name of [snapshot,prefix+'Inventaire-Maggy.apk',prefix+'Notice-generale-utilisation.pdf',prefix+'Guide-reinstallation-restauration.pdf'])if(!seen.has(name))throw Error('Archive autonome incomplète : '+name);
+ }
+ return decoder.decode(await read(snapshot));
 }
+
 function validate61(x){if(!x||x.version!==1||!Array.isArray(x.rooms)||!Array.isArray(x.items)||!x.plans||typeof x.plans!=='object'||Array.isArray(x.plans))throw Error('Structure de sauvegarde invalide');for(let a of [x.rooms,x.items]){let ids=new Set();for(let o of a){if(!o||typeof o.id!=='string'||!o.id||ids.has(o.id)||typeof o.name!=='string')throw Error('Fiche invalide ou identifiant en double');ids.add(o.id)}}return x;}
 async function applyRestore61(x){validate61(x);if(!confirm('Restaurer '+x.items.length+' objet(s) et '+x.rooms.length+' pièce(s) ? L’inventaire actuel sera remplacé. Une copie interne sera conservée.'))return;let old=state, next={...x};delete next.backupDraft61;try{state=next;migrateRooms();mergeTower();mergeRooms15();mergeTower16();if(window.InventoryDisk?.native()){await save()}else await new Promise((ok,no)=>{let t=db.transaction('data','readwrite'),o=t.objectStore('data');t.oncomplete=ok;t.onabort=()=>no(t.error||Error('Transaction annulée'));t.onerror=()=>no(t.error);o.put({...old,version:1},'recovery61');o.put(state,'state');o.delete('draft55')});}catch(e){state=old;throw e;}home();alert('Restauration terminée.');}
 restore=async function(el){let file=el.files[0];if(!file)return;el.disabled=true;try{let raw=file.name.toLowerCase().endsWith('.zip')?await readZip61(file):await file.text();await applyRestore61(JSON.parse(raw));}catch(e){alert('Restauration impossible : '+e.message)}finally{el.value='';el.disabled=false}};

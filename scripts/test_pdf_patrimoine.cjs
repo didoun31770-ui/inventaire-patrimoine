@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+globalThis.PDFLib=require('pdf-lib');
+require('../maggy/js/pdf-patrimoine.js');
+(async()=>{
+ const {PDFDocument,PDFName,PDFArray}=PDFLib;
+ const invoice=await PDFDocument.create();
+ invoice.addPage();invoice.addPage();
+ const bytes=await invoice.save();
+ const fixture=await PDFDocument.create();fixture.addPage();
+ const sheet=await fixture.save();
+ const items=[{id:'a',name:'Commode',room:'r',invoice:'same'},{id:'b',name:'Table',room:'r',invoice:'same'}];
+ const args={items,rooms:[{id:'r',name:'Salon',level:'RDC'}],levels:['RDC'],info:{date:'09/12/2026'},read:async()=>({bytes,mime:'application/pdf'}),render:async()=>sheet};
+ const unique=await PatrimoinePDF.collectInvoices(items,args.read);
+ assert.equal(unique.length,1);assert.equal(unique[0].objects.length,2);
+ const output=await PatrimoinePDF.assemble({...args,includeInvoices:true});
+ const doc=await PDFDocument.load(output);
+ assert.equal(doc.getPageCount(),7);
+ assert.ok(doc.catalog.get(PDFName.of('Outlines')));
+ assert.ok(doc.getPages()[1].node.lookupMaybe(PDFName.of('Annots'),PDFArray).size()>=3);
+ assert.ok(doc.getPages()[2].node.lookupMaybe(PDFName.of('Annots'),PDFArray).size()>=2);
+ const without=await PDFDocument.load(await PatrimoinePDF.assemble({...args,includeInvoices:false}));
+ assert.equal(without.getPageCount(),4);
+ console.log('PDF assembly, deduplication, multipage annex, links and outlines passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

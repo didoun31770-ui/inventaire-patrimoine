@@ -81,3 +81,6 @@ Le test du coordinateur natif couvre maintenant identité personnalisée, deux b
 
 ## Assistant facultatif : premier écran
 Première implémentation : proposition uniquement à la création d’un profil vierge, après disponibilité du stockage. Démarrage direct ou accès aux réglages existants (identité, lieux, propriétaires, bénéficiaires, sauvegardes). Le choix est persisté ; l’assistant reste accessible depuis la roue crantée. Le nom du patrimoine peut être laissé vide. Il s’agit d’un menu guidé initial, pas encore d’un parcours séquentiel. Tests CI et téléphone à confirmer.
+
+## Démarrage sans personnalisation : contrôles initiaux
+Le libellé de localisation vide est neutralisé (« Non renseignée / hors bâtiment »). Tests de la politique de proposition de l’assistant : nouveau Vierge uniquement, pas de réouverture après choix, pas de proposition Maggy ou inventaire existant. Vérification statique du choix de pièce vide. Le test de création réelle d’une fiche minimale via l’interface et sa persistance reste à réaliser.

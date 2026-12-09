@@ -13,3 +13,15 @@ assert.ok(form.includes('new FormData(obj)'));assert.ok(form.includes('if(await 
 assert.ok(s.includes('const old=item.favorite47,target=draft'));assert.ok(s.includes('if(draft!==target||!f.isConnected)return'));
 assert.ok(s.includes('Consulter le justificatif'));assert.ok(s.includes('Écouter : '));assert.ok(s.includes('bar.parentElement.hidden=!selectMode50'));
 console.log('17.15: mosaic rendering, form field preservation and consultation wiring OK');
+
+// First-use policy: only new blank profiles are offered setup.
+const setupCalls=[];const setupCtx=vm.createContext({window:{InventoryProfile:{id:'vierge'}},state:{},inventorySetup:()=>setupCalls.push(true)});
+vm.runInContext(get('function offerInitialSetup(','function inventorySetup('),setupCtx);
+setupCtx.offerInitialSetup(false);assert.equal(setupCalls.length,0);
+setupCtx.offerInitialSetup(true);assert.equal(setupCalls.length,1);
+setupCtx.state.setupDismissed=true;setupCtx.offerInitialSetup(true);assert.equal(setupCalls.length,1);
+setupCtx.state={};setupCtx.window.InventoryProfile.id='maggy';setupCtx.offerInitialSetup(true);assert.equal(setupCalls.length,1);
+assert.match(form,/<select name="room"><option value="">/);
+assert.doesNotMatch(form,/<select name="room"[^>]*required/);
+assert.match(s,/Commencer directement/);
+console.log('Optional setup policy and unassigned room field OK');

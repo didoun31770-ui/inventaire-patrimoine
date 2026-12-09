@@ -90,3 +90,6 @@ Deux profils indépendants ajoutés, avec identifiants Android, bases locales, r
 
 ## Arborescence initiale Jalberterie
 Corps de logis, grange, pigeonnier et espaces extérieurs déclarés dans le profil. Un niveau extérieur est proposé ; aucun étage intérieur ni pièce supposée. Les valeurs sont copiées uniquement lors de la création de l’état initial, jamais fusionnées dans une sauvegarde existante. Le sélecteur de dossier affiche le nom du profil. Syntaxe des scripts vérifiée ; tests fonctionnels à confirmer.
+
+## Isolation des restaurations natives
+Refus des archives ZIP d’un autre profil avant toute restauration de média ; contrôle également à l’ouverture du dossier. Les anciennes sauvegardes sans identifiant restent admissibles uniquement pour Maggy, pour préserver la compatibilité historique. Tests de refus sans écriture ajoutés. Import JSON et migration explicite à traiter séparément.

@@ -1,5 +1,6 @@
 /* Native storage: media files are content-addressed; two alternating metadata snapshots. */
 window.InventoryDisk=(()=>{
+function assertProfile(snapshot){const expected=window.InventoryProfile?.id;if(!expected)return;if(snapshot.profileId===expected)return;if(!snapshot.profileId&&expected==='maggy')return;throw Error('Sauvegarde incompatible avec ce profil : '+(snapshot.profileId||'profil non identifié'));}
 const native=()=>window.Capacitor?.isNativePlatform?.()===true;
 const api=()=>window.Capacitor.Plugins.InventoryStorage;
 const encode=bytes=>{let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)};
@@ -53,7 +54,7 @@ async function load(progress=()=>{},options={}){const started=performance.now();
  resetLazy();trustedRefs.clear();known.clear();memo.clear();pending.clear();generation=0;let candidates=[],present=false;
  for(const name of slots){const r=await read('Donnees',name);if(!r.exists)continue;present=true;try{const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format===1&&Number.isSafeInteger(x.generation)&&x.generation>0&&(x.state?.version===1||x.state?.version===undefined)&&Array.isArray(x.state.rooms)&&Array.isArray(x.state.items)&&x.state.plans)candidates.push(x)}catch(e){}}
  metadataMs=performance.now()-started;candidates.sort((a,b)=>b.generation-a.generation);
- for(const x of candidates){try{let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=options.metadataOnly===true?validateTree(x.state):await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;trustedRefs=collectRefs(x.state);generation=x.generation;const totalMs=performance.now()-started;const report={metadataMs:Math.round(metadataMs),mediaMs:Math.round(totalMs-metadataMs),totalMs:Math.round(totalMs),mediaCount:total};window.InventoryDiskLastLoad=report;console.info('Inventory startup timings',report);return result}catch(e){known.clear();memo.clear();pending.clear()}}
+ for(const x of candidates){try{assertProfile(x.state);let total=0,done=0;function count(v){if(v&&v.$inventoryMedia===1){total++;return}if(v&&typeof v==='object')Object.values(v).forEach(count)}count(x.state);progress(15,'Vérification des médias…');const result=options.metadataOnly===true?validateTree(x.state):await unpack(x.state,()=>progress(15+80*(++done)/Math.max(1,total),'Vérification des médias…'));result.version=1;trustedRefs=collectRefs(x.state);generation=x.generation;const totalMs=performance.now()-started;const report={metadataMs:Math.round(metadataMs),mediaMs:Math.round(totalMs-metadataMs),totalMs:Math.round(totalMs),mediaCount:total};window.InventoryDiskLastLoad=report;console.info('Inventory startup timings',report);return result}catch(e){known.clear();memo.clear();pending.clear()}}
  if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
  return null;
 }
@@ -97,6 +98,7 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
   if(!verified.verified||typeof verified.metadata!=='string')throw Error('Archive non vérifiée');
   const snapshot=JSON.parse(verified.metadata);
   if(!snapshot||snapshot.version!==1||!Array.isArray(snapshot.items)||!Array.isArray(snapshot.rooms)||!snapshot.plans)throw Error('Métadonnées invalides');
+  assertProfile(snapshot);
   if(!await confirmRestore({items:snapshot.items.length,rooms:snapshot.rooms.length}))return null;
   progress('Restauration des médias…');
   if(!/^[a-f0-9]{64}$/.test(verified.archiveDigest||""))throw Error("Empreinte archive absente");

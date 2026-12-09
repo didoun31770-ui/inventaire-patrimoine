@@ -55,7 +55,15 @@ async function run(){
  assert.deepEqual(restored,complete);
  assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(restored.identity.logo)).arrayBuffer()),bytes);
  assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(restored.plans.l2)).arrayBuffer()),bytes);
+ restoreFixture={...snapshot,profileId:'bruno'};
+ window.InventoryProfile={id:'vierge'};calls.length=0;
+ await assert.rejects(disk.restoreArchive('test.zip',()=>true),/Sauvegarde incompatible/);
+ assert.deepEqual(calls,[]);
  restoreFixture=snapshot;
+ await assert.rejects(disk.restoreArchive('test.zip',()=>true),/Sauvegarde incompatible/);
+ assert.deepEqual(calls,[]);
+ window.InventoryProfile={id:'maggy'};
+ assert.deepEqual(await disk.restoreArchive('test.zip',()=>true),snapshot);
  await assert.rejects(disk.storeImageBlob(new Blob(['invalid'],{type:'image/png'})),/Format image invalide/);
  stored.set(storageKey(logo),btoa('corrupted'));
  await assert.rejects(disk.resolveImageBlob(logo),/Image altérée/);

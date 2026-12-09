@@ -409,3 +409,22 @@ header{background:var(--header65)}header>div{flex:1;min-width:0}#gear65{flex:0 0
 <style id="photoCardsAndroid">.object-body .photoactions23 label.photoaction23{display:flex!important;flex-direction:column!important;min-height:132px!important;height:132px!important;gap:12px!important;padding:12px!important;background:#f5f0e6;color:#536b78;box-sizing:border-box}.object-body .photoactions23 label.photoaction23 svg{width:48px!important;height:48px!important;flex-shrink:0}.object-body .photoactions23 label.photoaction23 span{font-size:15px!important;text-align:center}.object-body .photoactions23 label.photoaction23 input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}</style>
 
 <style>.backup-actions>button{display:block;width:100%;min-height:48px;margin:10px 0;white-space:normal;text-align:center}.backup-actions>h2{margin-top:0}.backup-actions>details{margin:12px 0}</style>
+
+<script>
+(function(){
+ const gear=document.getElementById('themeDialog65');
+ const entry=document.createElement('button');entry.type='button';entry.className='themeChoice65';entry.textContent='Contacter le développeur';
+ gear.append(entry);
+ entry.onclick=()=>{
+  gear.close();
+  const d=document.createElement('dialog');d.style.cssText='width:94%;max-width:560px;max-height:90dvh;overflow:auto';
+  d.innerHTML='<h2>Contacter Sylvain</h2><p>Une question, une suggestion ou un problème rencontré ?</p><label>Nature du message<select data-kind><option>Anomalie ou dysfonctionnement</option><option>Suggestion d’amélioration</option><option>Question d’utilisation</option><option>Autre observation</option></select></label><label>Votre message<textarea data-message rows="5" placeholder="Décrivez votre observation…"></textarea></label><label><input type="checkbox" data-tech checked> Inclure les informations techniques disponibles</label><p>Vous pourrez joindre une capture d’écran dans votre messagerie. Aucune donnée de votre inventaire ne sera jointe automatiquement.</p><button type="button" class="primary" data-mail>Préparer le courrier électronique</button><button type="button" data-copy>Copier le message</button><button type="button" data-close>Fermer</button><p role="status" data-status></p>';
+  const q=x=>d.querySelector(x),address='sylvain.julia@outlook.fr';
+  const subject=()=> 'Inventaire patrimonial — '+q('[data-kind]').value;
+  const body=()=> 'Bonjour Sylvain,\n\n'+q('[data-kind]').value+'\n\n'+q('[data-message]').value.trim()+'\n\n'+(q('[data-tech]').checked?'Informations techniques :\n'+document.title+'\n'+new Date().toLocaleString('fr-FR')+'\n'+navigator.userAgent+'\n\n':'')+'À bientôt.';
+  q('[data-mail]').onclick=()=>{location.href='mailto:'+address+'?subject='+encodeURIComponent(subject())+'&body='+encodeURIComponent(body());};
+  q('[data-copy]').onclick=async()=>{const value='À : '+address+'\nObjet : '+subject()+'\n\n'+body();try{await navigator.clipboard.writeText(value);q('[data-status]').textContent='Message copié.'}catch(e){const t=document.createElement('textarea');t.value=value;t.readOnly=true;d.append(t);t.select();q('[data-status]').textContent='Sélectionnez et copiez le texte ci-dessous.'}};
+  q('[data-close]').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ };
+})();
+</script>

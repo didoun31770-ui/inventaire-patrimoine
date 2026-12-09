@@ -246,6 +246,30 @@ public class InventoryStoragePlugin extends Plugin {
             call.resolve();
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+    private long documentSize(Uri uri){
+        try(Cursor c=getContext().getContentResolver().query(uri,new String[]{android.provider.OpenableColumns.SIZE},null,null,null)){
+            if(c!=null&&c.moveToFirst()&&!c.isNull(0))return c.getLong(0);
+        }catch(Exception ignored){}
+        return -1;
+    }
+    private long archiveAvailableBytes(){
+        try{
+            Uri tree=tree();
+            Uri roots=DocumentsContract.buildRootsUri(tree.getAuthority());
+            String documentId=DocumentsContract.getTreeDocumentId(tree);
+            try(Cursor c=getContext().getContentResolver().query(roots,new String[]{DocumentsContract.Root.COLUMN_DOCUMENT_ID,DocumentsContract.Root.COLUMN_AVAILABLE_BYTES},null,null,null)){
+                if(c!=null)while(c.moveToNext()){
+                    String rootId=c.getString(0);
+                    if(rootId!=null&&!c.isNull(1)&&(documentId.equals(rootId)||(rootId.endsWith(":")&&documentId.startsWith(rootId))||documentId.startsWith(rootId+"/")))return c.getLong(1);
+                }
+            }
+        }catch(Exception ignored){}
+        return -1;
+    }
+    private void requireArchiveSpace(long required) throws Exception{
+        long available=archiveAvailableBytes();
+        if(required>=0&&available>=0&&available<required)throw new Exception("Espace de stockage insuffisant : "+required+" octets nécessaires, "+available+" disponibles");
+    }
     @PluginMethod public void chooseArchive(PluginCall call){
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -260,6 +284,7 @@ public class InventoryStoragePlugin extends Plugin {
         new Thread(()->{
             Uri dest=null;
             try{
+                requireArchiveSpace(documentSize(source));
                 String name="Import-"+java.util.UUID.randomUUID()+".zip";
                 dest=file("Sauvegardes",name,true,"application/zip");
                 try(java.io.InputStream in=getContext().getContentResolver().openInputStream(source);

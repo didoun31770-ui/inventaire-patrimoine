@@ -258,6 +258,23 @@ public class InventoryStoragePlugin extends Plugin {
     }
 
 
+    @PluginMethod public void listInterruptedImports(PluginCall call){
+        try{
+            Uri tree=tree(),parent=ensure(tree,root(),"Sauvegardes");
+            Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,DocumentsContract.getDocumentId(parent));
+            JSArray files=new JSArray();
+            try(Cursor c=getContext().getContentResolver().query(children,new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE},null,null,null)){
+                if(c==null)throw new Exception("Dossier inaccessible");
+                while(c.moveToNext()){
+                    String name=c.getString(0);
+                    if(name!=null&&name.matches("Import-[a-f0-9-]{36}\\.zip")&&!DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(1))){
+                        JSObject item=new JSObject();item.put("name",name);item.put("size",c.isNull(2)?-1:c.getLong(2));files.put(item);
+                    }
+                }
+            }
+            JSObject result=new JSObject();result.put("files",files);call.resolve(result);
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     @PluginMethod public void discardImportedArchive(PluginCall call){
         try{
             String name=call.getString("name","");

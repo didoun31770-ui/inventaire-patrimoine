@@ -31,3 +31,6 @@ Chaque étape facultative peut être ignorée et reprise dans les réglages. Pr�
 
 ## Contrat de migration
 Pour chaque extraction : inscrire le paramètre, sa source de profil, son emplacement utilisateur, ses consommateurs, sa valeur de repli, sa persistance et les tests Maggy/Vierge. Une ligne ne devient validée qu’après vérification fonctionnelle. Les ressources utilisateur restent dans le stockage local, séparées du code et référencées sans images Base64 ni Data URI. Aucun média utilisateur sur GitHub. Les logos importés ne changent pas automatiquement l’identité Android ni l’icône du lanceur. Sans plan, conserver la localisation textuelle. Préserver les modèles PDF, les liens et la mise en page. Ne jamais écraser une personnalisation lors d’une mise à jour.
+
+## Isolation hors ligne
+Le cache PWA est propre au profil et au périmètre de déploiement. Seuls les plans déclarés par le profil sont précachés. Aucun paramètre supplémentaire à demander à l’utilisateur. Validation hors ligne sur appareil à effectuer.

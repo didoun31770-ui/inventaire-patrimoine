@@ -35,6 +35,20 @@ if profile["id"] == "vierge":
         subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size),
                         "-o", str(target), str(artwork)], check=True)
         assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), target
+# Assemble the offline shell for the selected profile, not the castle.
+worker=Path("maggy/sw.js")
+worker_text=worker.read_text()
+worker_text,n=re.subn(r"const PROFILE_ID='[a-z0-9_-]+';",f"const PROFILE_ID='{selected}';",worker_text,count=1)
+assert n==1
+shell_match=re.search(r"const SHELL=(\[.*?\]);",worker_text)
+assert shell_match
+shell=json.loads(shell_match.group(1))
+shell=[asset for asset in shell if not asset.startswith("./images/plans/")]
+shell.extend("./"+asset for asset in profile["planFiles"].values())
+for asset in shell:
+    assert (Path("maggy")/asset.split("?",1)[0]).exists(),asset
+worker_text=worker_text[:shell_match.start(1)]+json.dumps(shell)+worker_text[shell_match.end(1):]
+worker.write_text(worker_text)
 app_id=profile["androidId"]
 assert re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}",app_id)
 assert profile["appName"].strip()

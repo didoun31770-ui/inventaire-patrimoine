@@ -236,6 +236,37 @@ public class InventoryStoragePlugin extends Plugin {
         manifest.put(new org.json.JSONObject().put("path",path).put("size",size).put("sha256",archiveHex(digest.digest())));
     }
 
+
+    @PluginMethod public void chooseArchive(PluginCall call){
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(call,intent,"archiveChosen");
+    }
+    @ActivityCallback private void archiveChosen(PluginCall call,ActivityResult result){
+        if(call==null)return;
+        if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null||result.getData().getData()==null){call.reject("Sélection annulée");return;}
+        final Uri source=result.getData().getData();
+        new Thread(()->{
+            Uri dest=null;
+            try{
+                String name="Import-"+java.util.UUID.randomUUID()+".zip";
+                dest=file("Sauvegardes",name,true,"application/zip");
+                try(java.io.InputStream in=getContext().getContentResolver().openInputStream(source);
+                    java.io.OutputStream out=getContext().getContentResolver().openOutputStream(dest,"wt")){
+                    if(in==null||out==null)throw new Exception("Archive inaccessible");
+                    byte[] buf=new byte[65536];int n;long size=0;
+                    while((n=in.read(buf))!=-1){size+=n;if(size>101L*1024*1024*1024)throw new Exception("Archive trop volumineuse");out.write(buf,0,n);}
+                    if(size==0)throw new Exception("Archive vide");
+                }
+                JSObject response=new JSObject();response.put("name",name);call.resolve(response);
+            }catch(Exception e){
+                if(dest!=null)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),dest);}catch(Exception ignored){}
+                call.reject(e.getMessage(),e);
+            }
+        }).start();
+    }
     @PluginMethod public void verifyMediaArchive(PluginCall call){
         final String name=call.getString("name","");
         new Thread(()->{

@@ -164,6 +164,27 @@ public class InventoryStoragePlugin extends Plugin {
         new Thread(()->{
             Uri dest=null;
             try{
+                long required=metadata.getBytes(java.nio.charset.StandardCharsets.UTF_8).length+1048576L;
+                boolean sizeKnown=true;
+                for(int i=0;i<media.length();i++){
+                    org.json.JSONObject ref=media.getJSONObject(i);
+                    Uri u=file(ref.getString("folder"),ref.getString("name"),false,"");
+                    if(u==null)throw new Exception("Média absent");
+                    long size=documentSize(u);
+                    if(size<0)sizeKnown=false;else required=Math.addExact(required,Math.addExact(size,size/100+1024));
+                }
+                if(call.getBoolean("autonomous",false)){
+                    long apkSize=new java.io.File(getContext().getApplicationInfo().sourceDir).length();
+                    required=Math.addExact(required,apkSize+apkSize/100+1024);
+                    for(String doc:new String[]{"notice-utilisation.pdf","guide-restauration.pdf"}){
+                        try(java.io.InputStream in=getContext().getAssets().open("public/documentation/"+doc)){
+                            byte[] buffer=new byte[65536];int n;long size=0;
+                            while((n=in.read(buffer))!=-1)size+=n;
+                            required=Math.addExact(required,size+size/100+1024);
+                        }
+                    }
+                }
+                if(sizeKnown)requireArchiveSpace(required);
                 String name="Inventaire-Maggy-"+java.util.UUID.randomUUID()+".zip";
                 dest=file("Sauvegardes",name,true,"application/zip");
                 org.json.JSONArray manifest=new org.json.JSONArray();
@@ -345,8 +366,17 @@ public class InventoryStoragePlugin extends Plugin {
                     if(!seen.add(path)||found==null||found.getLong("size")!=expected.getLong("size")||!found.getString("sha256").equals(expected.getString("sha256")))throw new Exception("Fichier absent ou altéré : "+path);
                 }
                 if(seen.size()!=actual.size()||!seen.contains("Donnees/inventaire-references.json"))throw new Exception("Archive incomplète");
+                long missingBytes=0;
+                for(String path:seen){
+                    String[] parts=path.split("/",-1);
+                    if(parts.length==2&&java.util.Arrays.asList("Plans","Enregistrements","Factures","Miniatures","Photographies").contains(parts[0])){
+                        if(!parts[1].matches("[a-f0-9]{64}\\.[a-z0-9]+"))throw new Exception("Nom média invalide");
+                        if(file(parts[0],parts[1],false,"")==null)missingBytes=Math.addExact(missingBytes,actual.get(path).getLong("size"));
+                    }
+                }
+
                 if(!archiveDigest.equals(digestDocument(src)))throw new Exception("Archive modifiée pendant la vérification");
-                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());result.put("metadata",metadata);result.put("archiveDigest",archiveDigest);call.resolve(result);
+                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());result.put("metadata",metadata);result.put("missingBytes",missingBytes);result.put("archiveDigest",archiveDigest);call.resolve(result);
             }catch(Exception e){call.reject(e.getMessage(),e);}
         }).start();
     }
@@ -360,6 +390,7 @@ public class InventoryStoragePlugin extends Plugin {
                 if(src==null)throw new Exception("Archive absente");
                 String expectedArchive=call.getString("archiveDigest","");
                 if(!expectedArchive.matches("[a-f0-9]{64}")||!expectedArchive.equals(digestDocument(src)))throw new Exception("Archive modifiée ou non vérifiée");
+                requireArchiveSpace(Long.parseLong(call.getString("requiredBytes","0")));
                 int restored=0,reused=0;
                 java.util.HashSet<String> seen=new java.util.HashSet<>();
                 try(java.io.InputStream raw=getContext().getContentResolver().openInputStream(src)){

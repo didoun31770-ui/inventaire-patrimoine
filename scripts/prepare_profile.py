@@ -1,11 +1,17 @@
 """Prepare Android identity from the selected profile, before cap add.
 Does not copy or migrate user data. Run in a disposable build checkout.
 """
-import json,re
+import json,re,sys
 from pathlib import Path
 p=Path("maggy/js/profile.js")
 s=p.read_text()
 profile=json.loads(s.split("window.InventoryProfile = ",1)[1].strip().removesuffix(";"))
+if len(sys.argv)>1:
+    selected=sys.argv[1]
+    assert re.fullmatch(r"[a-z0-9_-]+",selected)
+    profile=json.loads(Path("profiles",selected+".json").read_text())
+    assert profile["id"]==selected
+    p.write_text("window.InventoryProfile = "+json.dumps(profile,ensure_ascii=False,indent=2)+";\n")
 app_id=profile["androidId"]
 assert re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}",app_id)
 assert profile["appName"].strip()

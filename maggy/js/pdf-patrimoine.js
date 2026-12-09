@@ -130,5 +130,47 @@
     const result=build(entries,rootRef);
     if(result.count){root.set(PDFName.of('First'),result.first);root.set(PDFName.of('Last'),result.last);root.set(PDFName.of('Count'),ctx.obj(result.count));doc.catalog.set(PDFName.of('Outlines'),rootRef);}
   }
-  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover,contents,bookmarks});
+  async function imageToPng(bytes,mime){
+    if(!mime.startsWith('image/'))throw new Error('Format de justificatif non pris en charge : '+mime);
+    const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+    try{
+      const image=new Image();
+      await new Promise((ok,no)=>{image.onload=ok;image.onerror=()=>no(new Error('Image de justificatif illisible'));image.src=url;});
+      const canvas=document.createElement('canvas');
+      canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+      canvas.getContext('2d').drawImage(image,0,0);
+      const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error('Conversion impossible')),'image/png'));
+      return new Uint8Array(await blob.arrayBuffer());
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function annexes(doc,invoices){
+    const {StandardFonts,rgb}=api();
+    const font=await doc.embedFont(StandardFonts.Helvetica);
+    const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+    const result=[];
+    for(const [i,invoice] of invoices.entries()){
+      const label='Justificatif '+(i+1);
+      const divider=doc.addPage([595.28,841.89]);
+      divider.drawText(label,{x:40,y:785,size:24,font:bold,color:rgb(.32,.42,.47)});
+      divider.drawText('Document associé aux objets suivants :',{x:40,y:745,size:12,font});
+      let page=divider,y=710;
+      const returns=[];
+      for(const object of invoice.objects){
+        if(y<75){page=doc.addPage([595.28,841.89]);y=785;}
+        const name=String(object.name).replace(/[\r\n]+/g,' ');
+        const chars=Array.from(name);let line='';
+        const lines=[];
+        for(const ch of chars){if(font.widthOfTextAtSize(line+ch,12)>500){lines.push(line);line='';}line+=ch;}
+        if(line)lines.push(line);
+        for(const t of lines){if(y<75){page=doc.addPage([595.28,841.89]);y=785;}page.drawText(t,{x:40,y,size:12,font});returns.push({page,rect:[40,y-3,550,y+13],id:object.id});y-=20;}
+      }
+      let source=invoice;
+      if(invoice.mime.startsWith('image/')&&!['image/png','image/jpeg'].includes(invoice.mime))source={...invoice,mime:'image/png',bytes:await imageToPng(invoice.bytes,invoice.mime)};
+      let pages;
+      try{pages=await appendInvoice(doc,source);}catch(e){throw new Error(label+' : '+e.message+' — utilisez un export ZIP pour conserver le justificatif original.');}
+      result.push({key:invoice.key,label,divider,pages,returns,objects:invoice.objects});
+    }
+    return result;
+  }
+  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover,contents,bookmarks,annexes});
 })(globalThis);

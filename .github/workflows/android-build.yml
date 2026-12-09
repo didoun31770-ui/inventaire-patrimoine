@@ -27,6 +27,8 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - run: python3 scripts/check_resources.py
       - run: npm install
+      - name: Test photo editor geometry
+        run: node scripts/test_photo_editor.cjs
       - name: Test offline PDF assembly
         run: node scripts/test_pdf_patrimoine.cjs
       - name: Package offline PDF library

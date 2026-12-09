@@ -131,6 +131,31 @@ public class InventoryStoragePlugin extends Plugin {
             getActivity().runOnUiThread(()->{try{getActivity().startActivity(Intent.createChooser(intent,"Partager avec"));call.resolve();}catch(Exception e){call.reject(e.getMessage(),e);}});
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
+
+    @PluginMethod public void archiveInstalledApk(PluginCall call){
+        try{
+            android.content.pm.ApplicationInfo info=getContext().getApplicationInfo();
+            if(info.splitSourceDirs!=null&&info.splitSourceDirs.length>0)
+                throw new Exception("Installation fractionnée : APK autonome indisponible");
+            java.io.File apk=new java.io.File(info.sourceDir);
+            if(!apk.isFile()||apk.length()==0)throw new Exception("APK installé inaccessible");
+            String name="Inventaire-Maggy-"+System.currentTimeMillis()+".apk";
+            Uri dest=file("Sauvegardes",name,true,"application/vnd.android.package-archive");
+            java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+            try(java.io.InputStream in=new java.io.FileInputStream(apk);java.io.OutputStream out=getContext().getContentResolver().openOutputStream(dest,"wt")){
+                if(out==null)throw new Exception("Écriture APK impossible");
+                byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);digest.update(buf,0,n);}
+            }
+            byte[] expected=digest.digest();digest.reset();long size=0;
+            try(java.io.InputStream in=getContext().getContentResolver().openInputStream(dest)){
+                if(in==null)throw new Exception("Vérification APK impossible");
+                byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1){digest.update(buf,0,n);size+=n;}
+            }
+            if(size!=apk.length()||!java.security.MessageDigest.isEqual(expected,digest.digest()))throw new Exception("Copie APK altérée");
+            StringBuilder hex=new StringBuilder();for(byte v:expected)hex.append(String.format(java.util.Locale.ROOT,"%02x",v&255));
+            JSObject result=new JSObject();result.put("folder","Sauvegardes");result.put("name",name);result.put("size",size);result.put("sha256",hex.toString());call.resolve(result);
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     @PluginMethod public void status(PluginCall call){
         JSObject out=new JSObject();out.put("root",getContext().getSharedPreferences("inventory-storage",0).getString("root",""));call.resolve(out);
     }

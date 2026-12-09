@@ -58,5 +58,16 @@ async function load(progress=()=>{},options={}){const started=performance.now();
  return null;
 }
 function save(state){const snapshot=structuredClone(state);snapshot.version=1;const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next;trustedRefs=collectRefs(packed);const live=new Set();function visit(v){if(v&&v.$inventoryMedia===1){live.add(v.folder+'/'+v.name);return}if(v&&typeof v==='object')Object.values(v).forEach(visit)}visit(packed);for(const [k,v] of memo)if(!live.has(v.folder+'/'+v.name))memo.delete(k)});queue=task;return task}
-async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}return {native,api,load,save,recover,isMediaRef,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
+async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}async function archiveSnapshot(snapshot){
+ const stable=structuredClone(snapshot);stable.version=1;
+ const task=queue.catch(()=>{}).then(async()=>{
+  const packed=await pack(stable),refs=new Map();
+  function visit(v){if(isMediaRef(v)){const ref=validateMediaRef(v);refs.set(ref.folder+'/'+ref.name,ref);return}if(v&&typeof v==='object')for(const x of Object.values(v))visit(x)}
+  visit(packed);
+  return {state:packed,media:[...refs.values()]};
+ });
+ queue=task.then(()=>{},()=>{});
+ return task;
+}
+return {native,api,load,save,recover,isMediaRef,archiveSnapshot,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
 })();

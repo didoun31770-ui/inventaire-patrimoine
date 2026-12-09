@@ -115,13 +115,14 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
  }finally{restoreBusy=false}
 }
 // Binary media entry point: no data URL is created by these methods.
-async function storeImageBlob(blob){
+async function storeImageBlob(blob,folder='Photographies'){
+ if(!['Photographies','Plans'].includes(folder))throw Error('Dossier image invalide');
  if(!(blob instanceof Blob)||!['image/png','image/jpeg'].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw Error('Image PNG ou JPEG de 10 Mo maximum requise');
  const bytes=new Uint8Array(await blob.arrayBuffer()),mime=blob.type;
  const png=bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
  const jpeg=bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
  if(mime==='image/png'?!png:!jpeg)throw Error('Format image invalide');
- const digest=await hash(bytes),folder='Photographies',name=digest+(mime==='image/png'?'.png':'.jpg');
+ const digest=await hash(bytes),name=digest+(mime==='image/png'?'.png':'.jpg');
  await write(folder,name,mime,bytes);
  const check=await read(folder,name);
  if(!check.exists||await hash(decode(check.bytes))!==digest)throw Error('Vérification du média impossible');

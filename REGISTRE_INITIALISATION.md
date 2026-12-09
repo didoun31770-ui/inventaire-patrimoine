@@ -60,3 +60,6 @@ Champ facultatif dans Identité du patrimoine, conservé dans `state.identity.ap
 
 ## Bâtiments et niveaux : cohérence des noms
 Les contrôles de création et de renommage refusent les doublons de bâtiments et les doublons de niveaux dans un même bâtiment (comparaison insensible à la casse). Deux bâtiments peuvent avoir chacun un RDC. Les contrôles de bâtiments supplémentaires sont également accessibles au profil Maggy générique, sans modifier ses niveaux historiques ni ses plans. Les branches de secours restent exclues. Tests fonctionnels à confirmer.
+
+## Plans : stockage binaire préparatoire
+Le stockage d’images natif accepte désormais explicitement le dossier Plans, avec les mêmes contrôles PNG/JPEG et SHA-256 que les logos. Tests ajoutés pour la référence par niveau et son inclusion dans l’archive. L’importateur historique et ses consommateurs synchrones ne sont pas encore remplacés ; WebP et PWA restent à traiter. Aucun plan Maggy modifié.

@@ -31,6 +31,13 @@ async function run(){
  assert.equal(logo.mime,'image/png');
  assert.equal(logo.folder,'Photographies');
  assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(logo)).arrayBuffer()),bytes);
+ const plan=await disk.storeImageBlob(new Blob([bytes],{type:'image/png'}),'Plans');
+ assert.equal(plan.folder,'Plans');
+ assert.deepEqual(new Uint8Array(await (await disk.resolveImageBlob(plan)).arrayBuffer()),bytes);
+ const planArchive=await disk.archiveSnapshot({...snapshot,plans:{'l-test':plan}});
+ assert.deepEqual(planArchive.state.plans['l-test'],plan);
+ assert.deepEqual(planArchive.media,[plan]);
+ await assert.rejects(disk.storeImageBlob(new Blob([bytes],{type:'image/png'}),'Donnees'),/Dossier image invalide/);
  const withLogo={...snapshot,identity:{propertyName:'Patrimoine test',logo}};
  const archive=await disk.archiveSnapshot(withLogo);
  assert.deepEqual(archive.state.identity,withLogo.identity);

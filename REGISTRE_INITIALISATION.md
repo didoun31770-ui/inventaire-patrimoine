@@ -99,3 +99,6 @@ Le chemin actif applyRestore61 contrôlait déjà profileId pour JSON, ZIP porta
 
 ## Libellés des exports et du stockage
 Les noms des exports génériques et PDF, le texte LISEZ-MOI et les messages de sélection de dossier et d’enregistrement utilisent désormais le profil actif. Les références historiques nécessaires à la compatibilité sont conservées. Syntaxe des scripts vérifiée ; CI à confirmer.
+
+## Reprise de la personnalisation
+Le tableau de bord Vierge propose un accès facultatif à l’assistant tant que le nom personnalisé du patrimoine n’est pas renseigné. La fermeture de l’assistant retire immédiatement son dialogue avant d’ouvrir la rubrique choisie. Aucun objet existant n’est modifié. Contrôle syntaxique réussi.

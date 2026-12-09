@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const s=fs.readFileSync('maggy/index.html','utf8'),svg=fs.readFileSync('maggy/images/pictogrammes/toolbar1714.svg','utf8');
+for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new Function(m[1]);
+const listing=s.slice(s.indexOf('function listing('),s.indexOf('function rooms22('));
+for(const id of ['select1714','pdf1714','view1714','filterButton1712','favFilter47','sort48','estFilter','lev','rm','cat','ownerFilter174','groupFilter53','recipientFilter38','q'])assert.equal((listing.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+assert.ok(listing.includes('<dialog id="panel1712"'));
+for(const k of ['search','filters','sort','list','grid','select','pdf','camera','form'])assert.ok(svg.includes('id="'+k+'"'),k);
+const get=(start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
+let stored='grid',calls=0,exported;const state={items:[{id:'a'},{id:'b'},{id:'c'}]};
+const ctx=vm.createContext({localStorage:{getItem:()=>stored,setItem:(k,v)=>stored=v},filter:()=>calls++,state,selectMode50:false,visible50:['a','c'],selected50:new Set(['c']),openExport58:a=>exported=a,alert:()=>{}});
+vm.runInContext(get('function setView48(','function sortItems48(')+get('var viewPreference1714;','function toolIcon1714(')+get('function pdfInventory1714(','function sort1714('),ctx);
+assert.equal(ctx.gridPreference1714(),true);ctx.setView48(false);assert.equal(stored,'list');assert.equal(ctx.gridPreference1714(),false);assert.equal(calls,1);ctx.setView48(true);assert.equal(stored,'grid');
+ctx.pdfInventory1714();assert.deepEqual(exported.map(o=>o.id),['a','c']);ctx.selectMode50=true;ctx.pdfInventory1714();assert.deepEqual(exported.map(o=>o.id),['c']);
+assert.ok(s.includes('bar.parentElement.hidden=!selectMode50'));assert.ok(!s.includes("b.textContent='Exporter PDF';b.disabled=selectMode50"));
+console.log('Inventory A+: syntax, controls, external icons, preference and export scope OK');

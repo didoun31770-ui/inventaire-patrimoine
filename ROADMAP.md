@@ -7,7 +7,7 @@ APK du commit `3a144dbd0c1ae9599aa99d03a64ce1a77498ea8d`, compilation et audits 
 - [ ] Vérifier conservation des données après mise à jour, paramètres, retour Android, Lens, autorisations, audio et PDF interactifs avec factures.
 - [ ] Tester sauvegarde et restauration intégrales, interruption, récupération du dossier, protections et chiffrement.
 - [ ] Corriger les anomalies constatées, actualiser la notice et auditer le code.
-- [ ] Évaluer la biométrie facultative et vérifier les protections locales.
+- [x] Déverrouillage biométrique abandonné sur décision utilisateur.
 
 ## Duplicabilité — critère de finalisation
 - [ ] Externaliser identité, propriétaires, bâtiments, niveaux, pièces, plans et coordonnées des zones interactives.
@@ -34,3 +34,5 @@ Aucune ressource graphique Base64 ou Data URI intégrée au code. Ressources sé
 - [ ] Répertoire synthétique : plusieurs objets par page, miniatures, classement étage/pièce.
 - [ ] Options indépendantes : factures en annexe, plans, récapitulatif par pièce/étage (nombre, total des estimations autorisées, nombre non estimé). Respecter les profils de confidentialité et conserver les exports ZIP et souvenirs audio.
 - [ ] Tester les deux formats, les champs autorisés, les annexes, la pagination et les débordements avant livraison.
+
+- [x] Notice intégrée et export de notice actualisés (commit edce048). Validation Android à effectuer.

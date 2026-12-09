@@ -226,7 +226,19 @@
       for(const page of new Set([a.divider,...a.returns.map(r=>r.page)]))navigation(page,'Retour au sommaire',35,35,toc.first);
       // Original invoice pages are not painted over; use a PDF link annotation
       // in the bottom margin to return to the association page.
-      for(const page of a.pages){const {width}=page.getSize();link(doc,page,[0,0,width,24],a.divider);}
+      for(const page of a.pages){const box=page.getMediaBox(),crop=page.getCropBox(),angle=((page.getRotation().angle%360)+360)%360;
+        // Preserve the copied page and its original visible crop; add a separate navigation strip.
+        const margin=42;
+        const x=crop.x,y=crop.y,w=crop.width,h=crop.height;
+        if(angle===0&&x===box.x&&y===box.y&&w===box.width&&h===box.height){
+          page.setMediaBox(x,y-margin,w,h+margin);
+          page.setCropBox(x,y-margin,w,h+margin);
+          navigation(page,'Retour aux objets associés',x+12,y-17,a.divider);
+          navigation(page,'Sommaire',x+12,y-32,toc.first);
+        }else{
+          // Rotated or cropped originals remain untouched pending dedicated layout tests.
+          link(doc,page,[x,y,x+w,y+Math.min(24,h)],a.divider);
+        }}
     }
     bookmarks(doc,[{title:'Sommaire',target:toc.first},...outline]);
     const pages=doc.getPages();

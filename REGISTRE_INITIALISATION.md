@@ -115,3 +115,5 @@ Audit Chromium étendu à l’ajout tardif d’un propriétaire et d’un béné
 Les nouveaux plans Android PNG/JPEG/WebP sont vérifiés par décodage image puis enregistrés en fichiers binaires séparés avec empreinte SHA-256. Le logo reste PNG/JPEG. Le chemin PWA historique reste à migrer ; aucun nouveau fichier image encodé dans le code source.
 
 Tests natifs simulés : signature WebP, référence et extension, relecture octet par octet, refus WebP hors Plans, rejet de signature invalide, coexistence d’un plan remplacé et d’un plan PNG inchangé dans deux niveaux. Les octets de test ne constituent pas une image décodable complète ; le décodage réel reste à tester sur appareil.
+
+Optimisation automatique des plans importés : côté maximal 2048 px, WebP qualité 0,88 si redimensionnement ou poids supérieur à 400 Kio ; conservation du fichier déjà adapté ou plus léger à dimensions égales. Pas de modification du fichier source. Stockage Android binaire ; PWA historique à migrer. Tests navigateur et lisibilité à confirmer.

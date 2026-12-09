@@ -174,13 +174,19 @@
   }
   async function recap(doc,items,rooms,levels,info){
     const {StandardFonts,rgb}=api(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
-    const ink=rgb(.32,.42,.47),money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n).replace(/[\u202f\u00a0]/g,' ')+' EUR';
+    const ink=rgb(.32,.42,.47),gold=rgb(.48,.38,.22),cream=rgb(.97,.95,.91),money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n).replace(/[\u202f\u00a0]/g,' ')+' EUR';
     let page,y,first;
+    function stats(objects){const values=objects.filter(o=>o.estimate!==null&&o.estimate!==undefined&&String(o.estimate).trim()!==''&&Number.isFinite(Number(o.estimate)));return {count:objects.length,estimated:values.length,total:values.reduce((a,o)=>a+Number(o.estimate),0)};}
     function next(){page=doc.addPage([595.28,841.89]);first??=page;page.drawText('Récapitulatif patrimonial',{x:40,y:790,size:23,font:bold,color:ink});y=745;}
-    function row(label,objects,face=font){if(y<85)next();const values=objects.filter(o=>o.estimate!==null&&o.estimate!==undefined&&String(o.estimate).trim()!==''&&Number.isFinite(Number(o.estimate)));const suffix=objects.length+' objet(s)'+(info.showEstimate?' | '+money(values.reduce((a,o)=>a+Number(o.estimate),0))+' | '+(objects.length-values.length)+' non estimé(s)':'');let t=String(label).replace(/[\r\n]/g,' ');while(t.length&&face.widthOfTextAtSize(t,11)>500)t=t.slice(0,-1);page.drawText(t,{x:40,y,size:11,font:face,color:ink});y-=17;page.drawText(suffix,{x:55,y,size:10,font,color:ink});y-=25;}
-    next();row('Total général',items,bold);
-    if(info.showRoom)for(const group of hierarchy(items,rooms,levels)){row(group.level,group.rooms.flatMap(r=>r.items),bold);for(const room of group.rooms)row(room.name,room.items);}
-    if(y<90)next();page.drawText('Total des seules estimations renseignées, si autorisées.',{x:40,y,size:10,font,color:ink});
+    function fit(t,f,size,max){t=String(t).replace(/[\r\n]/g,' ');while(t.length&&f.widthOfTextAtSize(t,size)>max)t=t.slice(0,-1);return t;}
+    function row(label,objects,level=false){if(y<100)next();const v=stats(objects),face=level?bold:font;if(level)page.drawRectangle({x:40,y:y-24,width:515,height:39,color:cream});page.drawText(fit(label,face,12,490),{x:48,y,size:12,font:face,color:ink});page.drawText(v.count+' objet(s)'+(info.showEstimate?' | '+money(v.total)+' | '+(v.count-v.estimated)+' non estimé(s)':''),{x:48,y:y-17,size:10,font,color:ink});y-=46;}
+    next();const v=stats(items);
+    page.drawRectangle({x:40,y:610,width:515,height:135,color:cream});
+    page.drawText('Objets inventoriés : '+v.count,{x:55,y:720,size:16,font:bold,color:ink});
+    if(info.showEstimate){page.drawText(money(v.total),{x:55,y:685,size:25,font:bold,color:gold});page.drawText(v.estimated+' estimé(s) / '+(v.count-v.estimated)+' non estimé(s)',{x:55,y:660,size:12,font,color:ink});page.drawRectangle({x:55,y:632,width:480,height:9,color:rgb(.86,.87,.85)});if(v.count&&v.estimated)page.drawRectangle({x:55,y:632,width:480*v.estimated/v.count,height:9,color:rgb(.51,.57,.48)});}
+    y=580;
+    if(info.showRoom)for(const group of hierarchy(items,rooms,levels)){row(group.level,group.rooms.flatMap(r=>r.items),true);for(const room of group.rooms)row(room.name,room.items);}
+    if(info.showEstimate){if(y<90)next();page.drawText('Total des seules estimations renseignées.',{x:40,y,size:10,font,color:ink});}
     return first;
   }
   async function assemble({items,rooms,levels,info,read,render,includeInvoices}){

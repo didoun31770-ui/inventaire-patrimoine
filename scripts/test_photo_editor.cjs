@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+require('../maggy/js/photo-editor.js');
+const {normalize,rotateEdit}=InventoryPhotoEditor;
+const initial=normalize({angle:0,crop:{x:.13,y:.22,w:.62,h:.71}});
+const equal=(a,b)=>{assert.equal(a.angle,b.angle);for(const k of ['x','y','w','h'])assert.ok(Math.abs(a.crop[k]-b.crop[k])<1e-9);};
+let e=initial;for(let i=0;i<4;i++)e=rotateEdit(e,90);equal(e,initial);
+equal(rotateEdit(rotateEdit(initial,90),-90),initial);
+for(const angle of [0,90,180,270])equal(rotateEdit(normalize({angle}),90),normalize({angle:angle+90}));
+for(const crop of [{x:-1,y:0,w:1,h:1},{x:0,y:0,w:0,h:1},{x:.5,y:0,w:.8,h:1}])assert.throws(()=>normalize({crop}));
+assert.throws(()=>normalize({angle:45}));
+equal(normalize(JSON.parse(JSON.stringify(initial))),initial);
+assert.equal(initial.angle,0);
+console.log('Photo editor geometry and metadata tests passed');

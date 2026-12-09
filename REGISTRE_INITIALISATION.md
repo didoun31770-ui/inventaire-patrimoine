@@ -40,3 +40,6 @@ Les identifiants internes des niveaux restent stables. Les sélecteurs de pièce
 
 ## Typologie des propriétaires
 Les propriétaires personnalisés peuvent être qualifiés de personne physique, personne morale, propriété conjointe ou type non précisé. Les anciens enregistrements sans type restent valides. Le type est facultatif dans l’assistant. Une propriété conjointe est actuellement un libellé de propriétaire, pas une ventilation juridique de quotes-parts. Les bénéficiaires restent distincts. Tests de persistance et de restauration à réaliser.
+
+## Transmission et bénéficiaires
+Le registre des destinataires existe déjà dans les données locales (`recipients38`), indépendamment des propriétaires. L’assistant pourra proposer de le préremplir facultativement, sans créer d’attribution automatique. Les identifiants restent stables lors du renommage ; les doublons de noms sont refusés. Les messages et souvenirs restent privés, et la désignation ne vaut pas testament. Les tests de restauration et de confidentialité restent nécessaires.

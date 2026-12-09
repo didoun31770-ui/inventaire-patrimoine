@@ -196,6 +196,20 @@ public class InventoryStoragePlugin extends Plugin {
                             if(!expected.equals(hash))throw new Exception("Média altéré : "+filename);
                             manifest.put(new org.json.JSONObject().put("path",path).put("size",size).put("sha256",hash));
                         }
+                        if(call.getBoolean("autonomous",false)){
+                            android.content.pm.ApplicationInfo info=getContext().getApplicationInfo();
+                            if(info.splitSourceDirs!=null&&info.splitSourceDirs.length>0)throw new Exception("APK fractionné non pris en charge");
+                            String prefix="00 - Application et documentation/";
+                            try(java.io.InputStream in=new java.io.FileInputStream(info.sourceDir)){
+                                appendArchiveStream(zip,in,prefix+"Inventaire-Maggy.apk",manifest,false);
+                            }
+                            String[][] docs={{"notice-utilisation.pdf","Notice-generale-utilisation.pdf"},{"guide-restauration.pdf","Guide-reinstallation-restauration.pdf"}};
+                            for(String[] doc:docs){
+                                try(java.io.InputStream in=getContext().getAssets().open("public/documentation/"+doc[0])){
+                                    appendArchiveStream(zip,in,prefix+doc[1],manifest,true);
+                                }
+                            }
+                        }
                         zip.putNextEntry(new java.util.zip.ZipEntry("manifeste-integrite.json"));
                         zip.write(new org.json.JSONObject().put("format",2).put("files",manifest).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));zip.closeEntry();
                     }
@@ -206,6 +220,20 @@ public class InventoryStoragePlugin extends Plugin {
                 call.reject(e.getMessage(),e);
             }
         }).start();
+    }
+    private static void appendArchiveStream(java.util.zip.ZipOutputStream zip,java.io.InputStream in,String path,org.json.JSONArray manifest,boolean pdf) throws Exception{
+        java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+        byte[] buf=new byte[65536];long size=0;
+        zip.putNextEntry(new java.util.zip.ZipEntry(path));
+        if(pdf){
+            byte[] header=new byte[5];new java.io.DataInputStream(in).readFully(header);
+            if(!"%PDF-".equals(new String(header,java.nio.charset.StandardCharsets.US_ASCII)))throw new Exception("Notice PDF invalide : "+path);
+            zip.write(header);digest.update(header);size=5;
+        }
+        int n;while((n=in.read(buf))!=-1){zip.write(buf,0,n);digest.update(buf,0,n);size+=n;}
+        if(size==0)throw new Exception("Fichier vide : "+path);
+        zip.closeEntry();
+        manifest.put(new org.json.JSONObject().put("path",path).put("size",size).put("sha256",archiveHex(digest.digest())));
     }
     private static String archiveHex(byte[] bytes){
         StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();

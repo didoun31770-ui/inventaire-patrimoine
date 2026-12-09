@@ -57,7 +57,7 @@ async function load(progress=()=>{},options={}){const started=performance.now();
  if(present)throw Error('Inventaire existant illisible : aucune donnée ne sera écrasée');
  return null;
 }
-function save(state){const snapshot=structuredClone(state);snapshot.version=1;const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next;trustedRefs=collectRefs(packed);const live=new Set();function visit(v){if(v&&v.$inventoryMedia===1){live.add(v.folder+'/'+v.name);return}if(v&&typeof v==='object')Object.values(v).forEach(visit)}visit(packed);for(const [k,v] of memo)if(!live.has(v.folder+'/'+v.name))memo.delete(k)});queue=task;return task}
+function save(state){if(restoreBusy)return Promise.reject(Error('Restauration en cours'));const snapshot=structuredClone(state);snapshot.version=1;const task=queue.catch(()=>{}).then(async()=>{const packed=await pack(snapshot);const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:packed}));await write('Donnees',name,'application/json',bytes);const r=await read('Donnees',name);if(!r.exists||await hash(decode(r.bytes))!==await hash(bytes))throw Error('Vérification des métadonnées impossible');generation=next;trustedRefs=collectRefs(packed);const live=new Set();function visit(v){if(v&&v.$inventoryMedia===1){live.add(v.folder+'/'+v.name);return}if(v&&typeof v==='object')Object.values(v).forEach(visit)}visit(packed);for(const [k,v] of memo)if(!live.has(v.folder+'/'+v.name))memo.delete(k)});queue=task;return task}
 async function recover(){if(generation<2)return null;const r=await read('Donnees',slots[(generation-1)%2]);if(!r.exists)return null;const x=JSON.parse(new TextDecoder().decode(decode(r.bytes)));if(x.format!==1||x.generation!==generation-1)throw Error('Copie précédente invalide');return unpack(x.state)}async function archiveSnapshot(snapshot){
  const stable=structuredClone(snapshot);stable.version=1;
  const task=queue.catch(()=>{}).then(async()=>{
@@ -86,5 +86,32 @@ async function validateArchiveSnapshot(snapshot){
  }
  return clean;
 }
-return {native,api,load,save,recover,isMediaRef,archiveSnapshot,validateArchiveSnapshot,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
+let restoreBusy=false;
+async function restoreArchive(name,confirmRestore,progress=()=>{}){
+ if(restoreBusy)throw Error('Restauration déjà en cours');
+ restoreBusy=true;
+ try{
+  await queue;
+  progress('Vérification de l’archive…');
+  const verified=await api().verifyMediaArchive({name});
+  if(!verified.verified||typeof verified.metadata!=='string')throw Error('Archive non vérifiée');
+  const snapshot=JSON.parse(verified.metadata);
+  if(!snapshot||snapshot.version!==1||!Array.isArray(snapshot.items)||!Array.isArray(snapshot.rooms)||!snapshot.plans)throw Error('Métadonnées invalides');
+  if(!await confirmRestore({items:snapshot.items.length,rooms:snapshot.rooms.length}))return null;
+  progress('Restauration des médias…');
+  await api().restoreArchiveMedia({name});
+  progress('Vérification des associations…');
+  const clean=await validateArchiveSnapshot(snapshot);
+  progress('Enregistrement de l’inventaire…');
+  const task=queue.catch(()=>{}).then(async()=>{
+   const next=generation+1,name=slots[next%2],bytes=new TextEncoder().encode(JSON.stringify({format:1,generation:next,state:clean}));
+   await write('Donnees',name,'application/json',bytes);
+   const check=await read('Donnees',name);
+   if(!check.exists||await hash(decode(check.bytes))!==await hash(bytes))throw Error('Échec de validation des métadonnées');
+   generation=next;trustedRefs=collectRefs(clean);known.clear();memo.clear();pending.clear();resetLazy();
+  });
+  queue=task;await task;return clean;
+ }finally{restoreBusy=false}
+}
+return {native,api,load,save,recover,isMediaRef,archiveSnapshot,validateArchiveSnapshot,restoreArchive,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
 })();

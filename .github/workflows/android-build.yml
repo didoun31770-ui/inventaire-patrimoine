@@ -29,6 +29,8 @@ jobs:
       - run: npm install
       - name: Test photo editor geometry
         run: node scripts/test_photo_editor.cjs
+      - name: Test native archive coordinator
+        run: node scripts/test_native_archive.cjs
       - name: Test archive restoration and integrity
         run: node scripts/test_archive_restore.cjs
       - name: Test offline PDF assembly

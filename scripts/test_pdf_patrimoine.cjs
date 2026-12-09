@@ -21,6 +21,20 @@ require('../maggy/js/pdf-patrimoine.js');
  assert.ok(doc.getPages()[2].node.lookupMaybe(PDFName.of('Annots'),PDFArray).size()>=2);
  const without=await PDFDocument.load(await PatrimoinePDF.assemble({...args,includeInvoices:false}));
  assert.equal(without.getPageCount(),4);
+ const atypical=await PDFDocument.create();
+ for(const angle of [0,90,180,270]){
+  const p=atypical.addPage([600,800]);p.setCropBox(30,40,500,700);p.setRotation(PDFLib.degrees(angle));
+ }
+ const atypicalBytes=await atypical.save();
+ const rotated=await PDFDocument.load(await PatrimoinePDF.assemble({...args,includeInvoices:true,read:async()=>({bytes:atypicalBytes,mime:'application/pdf'})}));
+ assert.equal(rotated.getPageCount(),9);
+ for(const [i,p] of rotated.getPages().slice(-4).entries()){
+  const angle=[0,90,180,270][i],c=p.getCropBox();
+  assert.equal(p.getRotation().angle,angle);
+  assert.equal(c.width,500+(angle%180?48:0));
+  assert.equal(c.height,700+(angle%180?0:48));
+  assert.ok(p.node.lookupMaybe(PDFName.of('Annots'),PDFArray).size()>=2);
+ }
  const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
  const task=pdfjs.getDocument({data:new Uint8Array(output),isEvalSupported:false,useSystemFonts:true});
  try{

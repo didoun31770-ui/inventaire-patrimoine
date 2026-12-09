@@ -100,7 +100,7 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
   if(!await confirmRestore({items:snapshot.items.length,rooms:snapshot.rooms.length}))return null;
   progress('Restauration des médias…');
   if(!/^[a-f0-9]{64}$/.test(verified.archiveDigest||""))throw Error("Empreinte archive absente");
-  await api().restoreArchiveMedia({name,archiveDigest:verified.archiveDigest});
+  await api().restoreArchiveMedia({name,archiveDigest:verified.archiveDigest,requiredBytes:String(verified.missingBytes||0)});
   progress('Vérification des associations…');
   const clean=await validateArchiveSnapshot(snapshot);
   progress('Enregistrement de l’inventaire…');

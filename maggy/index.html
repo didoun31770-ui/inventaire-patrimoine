@@ -370,7 +370,7 @@ async function readZip61(file){
    if(data.length!==f.size||hash!==f.sha256)throw Error('Fichier altéré : '+f.path);
   }
   for(const name of entries.keys())if(!name.endsWith('/')&&name!==manifest&&!seen.has(name))throw Error('Fichier non déclaré : '+name);
-  for(const name of [snapshot,prefix+'Inventaire-Maggy.apk',prefix+'Notice-generale-utilisation.pdf',prefix+'Guide-reinstallation-restauration.pdf'])if(!seen.has(name))throw Error('Archive autonome incomplète : '+name);
+  for(const name of [snapshot,prefix+window.InventoryProfile.archivePrefix+'.apk',prefix+'Notice-generale-utilisation.pdf',prefix+'Guide-reinstallation-restauration.pdf'])if(!seen.has(name))throw Error('Archive autonome incomplète : '+name);
  }
  return decoder.decode(await read(snapshot));
 }
@@ -518,7 +518,7 @@ async function exportAutonomous179(){
   const raw=atob(copy.bytes),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
   const sha=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
   if(bytes.length!==apk.size||await sha(bytes)!==apk.sha256)throw Error('APK altéré');
-  entries.push(...docs,{path:'00 - Application et documentation/Inventaire-Maggy.apk',data:bytes});
+  entries.push(...docs,{path:'00 - Application et documentation/'+window.InventoryProfile.archivePrefix+'.apk',data:bytes});
   const files=[];
   for(const e of entries)if(!e.path.endsWith('/'))files.push({path:e.path,size:e.data.length,sha256:await sha(e.data)});
   entries.push({path:'09 - Sauvegardes/manifeste-integrite.json',data:archiveEncoder.encode(JSON.stringify({format:1,created:new Date().toISOString(),application:document.title,files},null,2))});

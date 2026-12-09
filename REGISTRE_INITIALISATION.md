@@ -1,0 +1,33 @@
+# Registre évolutif des paramètres d’initialisation
+
+Statut : cahier des charges vivant, non assimilable à une fonctionnalité livrée.
+À actualiser à chaque extraction d’un élément spécifique d’un profil.
+
+| Paramètre | Initialisation | Consommateurs | État |
+|---|---|---|---|
+| Nom du patrimoine | Requis, modifiable | En-têtes, PDF, livrets | Profil implémenté ; saisie utilisateur à valider |
+| Nom de l’application | Facultatif | Interface ; identité Android compilée distincte | Profil implémenté |
+| Logo PNG/JPEG | Facultatif | Interface, PDF, livrets | Ressource de profil ; import local à développer |
+| Sous-titre | Facultatif | Documents | À développer |
+| Bâtiments | Configurable | Arborescence, filtres, PDF | À valider |
+| Niveaux et pièces | Configurable | Navigation, localisation, PDF | À valider |
+| Espaces extérieurs | Facultatif | Localisation | À valider |
+| Plans par bâtiment et niveau | Facultatif | Navigation, PDF | Import existant ; généralisation à valider |
+| Zones de pièces sur plans | Facultatif | Navigation, surbrillance PDF | À valider |
+| Propriétaires | Configurable | Attribution, filtres, PDF | Profil existant ; édition à valider |
+| Bénéficiaires | Facultatif | Transmission, livrets | À valider |
+| Catégories | Valeurs communes modifiables | Classement, filtres | À valider |
+| Répertoire de stockage | Nécessaire sur Android | Données et médias | Sélection existante ; isolation à valider |
+| Autorisations Android | Selon usage | Caméra, micro, stockage | À valider sur appareil |
+| Sauvegarde existante | Facultatif | Restauration, migration | À valider |
+
+## Assistant de première ouverture
+1. Choisir nouvel inventaire ou restauration d’une sauvegarde.
+2. Identité : nom du patrimoine, nom affiché, logo facultatif.
+3. Lieux : bâtiments, niveaux, pièces, espaces extérieurs ; plans facultatifs.
+4. Personnes : propriétaires, bénéficiaires facultatifs.
+5. Stockage et autorisations nécessaires, puis récapitulatif et ouverture.
+Chaque étape facultative peut être ignorée et reprise dans les réglages. Préserver les données existantes ; ne pas relancer l’assistant pour un profil préconfiguré ou une migration déjà initialisée. Ne pas demander de permissions sans nécessité.
+
+## Contrat de migration
+Pour chaque extraction : inscrire le paramètre, sa source de profil, son emplacement utilisateur, ses consommateurs, sa valeur de repli, sa persistance et les tests Maggy/Vierge. Une ligne ne devient validée qu’après vérification fonctionnelle. Les ressources utilisateur restent dans le stockage local, séparées du code et référencées sans images Base64 ni Data URI. Aucun média utilisateur sur GitHub. Les logos importés ne changent pas automatiquement l’identité Android ni l’icône du lanceur. Sans plan, conserver la localisation textuelle. Préserver les modèles PDF, les liens et la mise en page. Ne jamais écraser une personnalisation lors d’une mise à jour.

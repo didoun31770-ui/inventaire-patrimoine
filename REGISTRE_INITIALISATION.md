@@ -34,3 +34,6 @@ Pour chaque extraction : inscrire le paramètre, sa source de profil, son emplac
 
 ## Isolation hors ligne
 Le cache PWA est propre au profil et au périmètre de déploiement. Seuls les plans déclarés par le profil sont précachés. Aucun paramètre supplémentaire à demander à l’utilisateur. Validation hors ligne sur appareil à effectuer.
+
+## Libellés des lieux
+Les identifiants internes des niveaux restent stables. Les sélecteurs de pièces et les rapports utilisent le libellé bâtiment · niveau, puis la pièce. Aucun champ supplémentaire à saisir. Vérifier les exports et filtres avec deux bâtiments comportant chacun un RDC, ainsi que les anciens niveaux Maggy.

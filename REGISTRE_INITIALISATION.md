@@ -78,3 +78,6 @@ Suppression du préchargement systématique à l’accueil : résolution à la d
 
 ## Test de restauration combinée
 Le test du coordinateur natif couvre maintenant identité personnalisée, deux bâtiments avec niveaux homonymes, pièces, objets, propriétaire personnalisé et plan partagé, avec déduplication par dossier et référence. Le stockage simulé distingue les dossiers. Il vérifie la restitution des métadonnées et la lecture des médias, sans Data URI dans le snapshot. Le ZIP physique et la restauration sur Android restent à valider.
+
+## Assistant facultatif : premier écran
+Première implémentation : proposition uniquement à la création d’un profil vierge, après disponibilité du stockage. Démarrage direct ou accès aux réglages existants (identité, lieux, propriétaires, bénéficiaires, sauvegardes). Le choix est persisté ; l’assistant reste accessible depuis la roue crantée. Le nom du patrimoine peut être laissé vide. Il s’agit d’un menu guidé initial, pas encore d’un parcours séquentiel. Tests CI et téléphone à confirmer.

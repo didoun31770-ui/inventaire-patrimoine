@@ -113,3 +113,5 @@ Audit Chromium : création de deux bâtiments avec RDC homonymes, création d’
 Audit Chromium étendu à l’ajout tardif d’un propriétaire et d’un bénéficiaire distincts, à leur affectation sur un objet déjà localisé et au contrôle de persistance après redémarrage. CI à confirmer.
 
 Les nouveaux plans Android PNG/JPEG/WebP sont vérifiés par décodage image puis enregistrés en fichiers binaires séparés avec empreinte SHA-256. Le logo reste PNG/JPEG. Le chemin PWA historique reste à migrer ; aucun nouveau fichier image encodé dans le code source.
+
+Tests natifs simulés : signature WebP, référence et extension, relecture octet par octet, refus WebP hors Plans, rejet de signature invalide, coexistence d’un plan remplacé et d’un plan PNG inchangé dans deux niveaux. Les octets de test ne constituent pas une image décodable complète ; le décodage réel reste à tester sur appareil.

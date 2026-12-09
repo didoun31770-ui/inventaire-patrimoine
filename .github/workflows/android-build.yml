@@ -27,6 +27,12 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - run: python3 scripts/check_resources.py
       - run: npm install
+      - name: Package offline PDF library
+        run: |
+          mkdir -p maggy/vendor/pdf-lib
+          cp node_modules/pdf-lib/dist/pdf-lib.min.js maggy/vendor/pdf-lib/
+          cp node_modules/pdf-lib/LICENSE.md maggy/vendor/pdf-lib/
+          test -s maggy/vendor/pdf-lib/pdf-lib.min.js
       - run: npx cap add android
       - name: Install native storage bridge
         run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/

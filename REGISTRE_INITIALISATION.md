@@ -96,3 +96,6 @@ Refus des archives ZIP d’un autre profil avant toute restauration de média ; 
 
 ## Préférences locales et import JSON
 Le chemin actif applyRestore61 contrôlait déjà profileId pour JSON, ZIP portable et archives chiffrées ; protection conservée. Clé PIN isolée par profil (clé Maggy inchangée), propriétaire par défaut isolé avec lecture historique Maggy uniquement, nom de sauvegarde JSON historique corrigé. Contrôle syntaxique réussi ; tests CI à confirmer.
+
+## Libellés des exports et du stockage
+Les noms des exports génériques et PDF, le texte LISEZ-MOI et les messages de sélection de dossier et d’enregistrement utilisent désormais le profil actif. Les références historiques nécessaires à la compatibilité sont conservées. Syntaxe des scripts vérifiée ; CI à confirmer.

@@ -23,3 +23,8 @@ APK du commit `3a144dbd0c1ae9599aa99d03a64ce1a77498ea8d`, compilation et audits 
 
 ## Règles permanentes
 Aucune ressource graphique Base64 ou Data URI intégrée au code. Ressources séparées, chemins relatifs, données utilisateurs distinctes. Contrôles automatisés anti-Base64, intégrité des ressources et non-régression avant livraison. ZIP multifichier privilégié.
+
+## Prochaine consolidation — présentation PDF validée
+- [ ] Fiche A4 par objet lorsque le contenu le permet : descriptif aéré à gauche, petit plan de localisation à droite, photographies dans la partie inférieure, mosaïque si plusieurs photos.
+- [ ] Pages complémentaires uniquement si nécessaire ; conserver sommaire, pagination, signets, annexes facultatives et liens bidirectionnels.
+- [ ] Vérifier aperçu et PDF enregistré, lisibilité, absence de débordement et non-régression des exports.

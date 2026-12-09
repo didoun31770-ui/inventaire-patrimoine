@@ -102,3 +102,5 @@ Les noms des exports génériques et PDF, le texte LISEZ-MOI et les messages de 
 
 ## Reprise de la personnalisation
 Le tableau de bord Vierge propose un accès facultatif à l’assistant tant que le nom personnalisé du patrimoine n’est pas renseigné. La fermeture de l’assistant retire immédiatement son dialogue avant d’ouvrir la rubrique choisie. Aucun objet existant n’est modifié. Contrôle syntaxique réussi.
+
+Audit Chromium étendu : création d’un objet minimal, reprise de l’assistant, modification du nom du patrimoine et de l’application, rechargement et comparaison intégrale de la fiche existante. Résultat CI à confirmer.

@@ -54,6 +54,18 @@ jobs:
               const saved=await blank.evaluate(()=>({item:state.items.find(o=>o.name==='Objet minimal test'),dismissed:state.setupDismissed}));
               if(!saved.dismissed||saved.item.room||saved.item.recipient38||saved.item.owner173!=='none'||saved.item.photos?.length)throw Error('Minimal item persistence failed');
               if(await blank.locator('#inventorySetup').count())throw Error('Setup reopened');
+              await blank.evaluate(()=>home());
+              await blank.getByRole('button',{name:'Personnaliser mon patrimoine (facultatif)'}).click();
+              await blank.locator('#inventorySetup [data-identity]').click();
+              await blank.locator('dialog input[name=propertyName]').fill('Patrimoine test');
+              await blank.locator('dialog input[name=appName]').fill('Inventaire test');
+              await blank.locator('dialog form').filter({has:blank.locator('input[name=propertyName]')}).getByRole('button',{name:'Enregistrer',exact:true}).click();
+              await blank.locator('dialog input[name=propertyName]').waitFor({state:'detached'});
+              await blank.reload({waitUntil:'domcontentloaded'});
+              await blank.waitForFunction(id=>state.identity?.propertyName==='Patrimoine test'&&state.items.some(o=>o.id===id),saved.item.id);
+              const after=await blank.evaluate(()=>({items:state.items,identity:state.identity}));
+              if(after.identity.appName!=='Inventaire test'||JSON.stringify(after.items.find(o=>o.id===saved.item.id))!==JSON.stringify(saved.item))throw Error('Late personalization changed an existing item');
+              console.log('Late personalization persisted without changing the existing item');
               if(blankErrors.length)throw Error(blankErrors.join('\n'));
               console.log('Blank profile: skipped setup, minimal item persisted after reload');
             } finally {await browser.close();}

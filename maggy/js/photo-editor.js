@@ -8,6 +8,11 @@ function normalize(edit={}){
  if(![x,y,w,h].every(Number.isFinite)||x<0||y<0||w<=0||h<=0||x+w>1.000001||y+h>1.000001)throw Error('Recadrage invalide');
  return {angle,crop:{x,y,w:Math.min(w,1-x),h:Math.min(h,1-y)}};
 }
+function rotateEdit(edit,delta){
+ if(![90,-90].includes(delta))throw Error('Rotation invalide');
+ const e=normalize(edit),c=e.crop;
+ return normalize({angle:e.angle+delta,crop:delta===90?{x:Math.max(0,1-c.y-c.h),y:c.x,w:c.h,h:c.w}:{x:c.y,y:Math.max(0,1-c.x-c.w),w:c.h,h:c.w}});
+}
 async function render(original,edit={},max=0){
  const {angle,crop}=normalize(edit);
  const url=original instanceof Blob?URL.createObjectURL(original):original;
@@ -44,11 +49,11 @@ async function open(original,initial={}){
  frame.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const b=stage.getBoundingClientRect(),dx=(e.clientX-drag.x)/b.width,dy=(e.clientY-drag.y)/b.height,c=drag.c,k=drag.corner,clamp=(v,l,h)=>Math.max(l,Math.min(h,v));let x=c.x,y=c.y,r=x+c.w,t=y+c.h;if(!k){x=clamp(x+dx,0,1-c.w);y=clamp(y+dy,0,1-c.h);r=x+c.w;t=y+c.h;}else{if(k.includes('w'))x=clamp(x+dx,0,r-.03);if(k.includes('e'))r=clamp(r+dx,x+.03,1);if(k.includes('n'))y=clamp(y+dy,0,t-.03);if(k.includes('s'))t=clamp(t+dy,y+.03,1);}edit={...edit,crop:{x,y,w:r-x,h:t-y}};paint();};
  frame.onpointerup=frame.onpointercancel=()=>{drag=null;};
  async function refresh(){const id=++revision;apply.disabled=true;q('[data-status]').textContent='Préparation…';try{const blob=await render(original,{angle:edit.angle},1600);if(closed||id!==revision)return;const next=URL.createObjectURL(blob);if(url)URL.revokeObjectURL(url);url=next;img.src=url;await img.decode();if(closed||id!==revision)return;paint();q('[data-status]').textContent='';apply.disabled=false;}catch(e){if(!closed&&id===revision)q('[data-status]').textContent=e.message;}}
- function rotate(delta){const c=edit.crop;edit=normalize({angle:edit.angle+delta,crop:delta===90?{x:1-c.y-c.h,y:c.x,w:c.h,h:c.w}:{x:c.y,y:1-c.x-c.w,w:c.h,h:c.w}});refresh();}
+ function rotate(delta){edit=rotateEdit(edit,delta);refresh();}
  q('[data-left]').onclick=()=>rotate(-90);q('[data-right]').onclick=()=>rotate(90);
  q('[data-reset]').onclick=()=>{edit=normalize();zoom=1;stage.style.width='100%';q('[data-zoom]').textContent='Zoom +';refresh();};
  q('[data-zoom]').onclick=()=>{zoom=zoom===1?1.8:1;stage.style.width=zoom*100+'%';q('[data-zoom]').textContent=zoom===1?'Zoom +':'Zoom −';};
  return new Promise(resolve=>{let result=null;q('[data-cancel]').onclick=()=>d.close();apply.onclick=()=>{result=normalize(edit);d.close();};d.onclose=()=>{closed=true;revision++;if(url)URL.revokeObjectURL(url);d.remove();resolve(result);};document.body.append(d);d.showModal();refresh();});
 }
-root.InventoryPhotoEditor=Object.freeze({normalize,render,open});
+root.InventoryPhotoEditor=Object.freeze({normalize,rotateEdit,render,open});
 })(globalThis);

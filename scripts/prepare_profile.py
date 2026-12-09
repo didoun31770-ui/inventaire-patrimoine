@@ -22,7 +22,7 @@ if profile["id"] == "maggy":
         shutil.copytree(source / folder, Path("maggy/images") / folder,
                         dirs_exist_ok=True)
 # Render neutral artwork only in the disposable selected-profile build.
-if profile["id"] == "vierge":
+if profile["id"] != "maggy":
     import subprocess
     artwork = Path("assets/vierge/identity.svg")
     targets = {Path("maggy/images/logos/logo.png"): 512,

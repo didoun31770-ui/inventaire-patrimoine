@@ -84,3 +84,6 @@ Première implémentation : proposition uniquement à la création d’un profil
 
 ## Démarrage sans personnalisation : contrôles initiaux
 Le libellé de localisation vide est neutralisé (« Non renseignée / hors bâtiment »). Tests de la politique de proposition de l’assistant : nouveau Vierge uniquement, pas de réouverture après choix, pas de proposition Maggy ou inventaire existant. Vérification statique du choix de pièce vide. Le test de création réelle d’une fiche minimale via l’interface et sa persistance reste à réaliser.
+
+## Profils Bruno et Jalberterie : identités de compilation
+Deux profils indépendants ajoutés, avec identifiants Android, bases locales, répertoires et préfixes d’archives distincts. Propriétaires proposés sans attribution automatique. Graphisme neutre provisoire, aucun plan ni pièce inventés ; arborescence Jalberterie à préconfigurer séparément. Matrice Android étendue aux quatre profils. Aucun transfert de données Maggy.

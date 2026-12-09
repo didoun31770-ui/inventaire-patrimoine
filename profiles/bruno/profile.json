@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bruno",
+  "appName": "Inventaire Bruno",
+  "androidId": "fr.inventaire.patrimoine.bruno",
+  "initial": {
+    "RDC": []
+  },
+  "proposed": {},
+  "renaissancePolys": {},
+  "archPolys": {},
+  "ownerLabels173": {
+    "bruno": "Bruno",
+    "other": "Autre propriétaire",
+    "none": "Non désigné"
+  },
+  "planFiles": {},
+  "databaseName": "inventaire-bruno",
+  "defaultOwnerChoices": [
+    "none",
+    "bruno"
+  ],
+  "legacyCastleMigrations": false,
+  "assets": {
+    "logo": "images/logos/logo.png",
+    "favicon": "images/logos/favicon.png",
+    "touchIcon": "images/pwa/icon.png"
+  },
+  "storageFolder": "Inventaire Bruno",
+  "archivePrefix": "Inventaire-Bruno",
+  "defaultNavigation": "tree",
+  "propertyName": "Inventaire patrimonial"
+}

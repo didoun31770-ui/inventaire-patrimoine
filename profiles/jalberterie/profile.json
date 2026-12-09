@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "jalberterie",
+  "appName": "Inventaire Jalberterie",
+  "androidId": "fr.inventaire.patrimoine.jalberterie",
+  "initial": {
+    "RDC": []
+  },
+  "proposed": {},
+  "renaissancePolys": {},
+  "archPolys": {},
+  "ownerLabels173": {
+    "sylvain": "Sylvain Julia",
+    "sci": "SCI MJS",
+    "sasu": "SASU Domaine de la Jalberterie",
+    "other": "Autre propriétaire",
+    "none": "Non désigné"
+  },
+  "planFiles": {},
+  "databaseName": "inventaire-jalberterie",
+  "defaultOwnerChoices": [
+    "none",
+    "sylvain",
+    "sci",
+    "sasu"
+  ],
+  "legacyCastleMigrations": false,
+  "assets": {
+    "logo": "images/logos/logo.png",
+    "favicon": "images/logos/favicon.png",
+    "touchIcon": "images/pwa/icon.png"
+  },
+  "storageFolder": "Inventaire Jalberterie",
+  "archivePrefix": "Inventaire-Jalberterie",
+  "defaultNavigation": "tree",
+  "propertyName": "Domaine de la Jalberterie"
+}

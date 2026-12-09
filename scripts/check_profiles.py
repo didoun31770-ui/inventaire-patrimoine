@@ -18,10 +18,10 @@ assert profiles["maggy"]["storageFolder"]=="Inventaire Maggy"
 for name,p in profiles.items():
     assert "none" in p["ownerLabels173"]
     assert set(p["defaultOwnerChoices"])<=p["ownerLabels173"].keys()
-    assert p["legacyCastleMigrations"]==(name=="maggy")
+    assert p["legacyCastleMigrations"]==(name in ("maggy","maggy-test"))
     for value in [*p["assets"].values(),*p["planFiles"].values()]:
         path=Path(value.split("?",1)[0])
         assert not path.is_absolute() and ".." not in path.parts and ":" not in value, value
-    if name!="maggy":
+    if name not in ("maggy","maggy-test"):
         assert not p["renaissancePolys"] and not p["archPolys"], name
 print("Profile identities verified:", ", ".join(sorted(profiles)))

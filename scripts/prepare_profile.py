@@ -19,7 +19,7 @@ for folder in ('logos','plans','pwa'):
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True)
-if profile["id"] == "maggy":
+if selected in ("maggy","maggy-test"):
     import shutil
     source = Path("profiles/maggy/assets")
     for folder in ("logos", "plans", "pwa"):
@@ -27,7 +27,7 @@ if profile["id"] == "maggy":
         shutil.copytree(source / folder, Path("core/images") / folder,
                         dirs_exist_ok=True)
 # Other profiles may supply their own plans; copy only explicitly declared files.
-if selected != "maggy":
+if selected not in ("maggy","maggy-test"):
     for asset in set(profile["planFiles"].values()):
         relative=Path(asset.split("?",1)[0])
         assert relative.parts[:2]==("images","plans") and ".." not in relative.parts, asset
@@ -38,7 +38,7 @@ if selected != "maggy":
         shutil.copyfile(original,destination)
         assert destination.read_bytes()==original.read_bytes(), destination
 # Render neutral artwork only in the disposable selected-profile build.
-if profile["id"] != "maggy":
+if selected not in ("maggy","maggy-test"):
     import subprocess
     artwork = Path("assets/vierge/identity.svg")
     targets = {Path("core/images/logos/logo.png"): 512,
@@ -77,7 +77,7 @@ for asset in [*profile["assets"].values(),*profile["planFiles"].values()]:
 expected_plans={Path(asset.split("?",1)[0]) for asset in profile["planFiles"].values()}
 actual_plans={path.relative_to("core") for path in Path("core/images/plans").rglob("*") if path.is_file()}
 assert actual_plans==expected_plans, (selected, actual_plans, expected_plans)
-if selected=="maggy":
+if selected in ("maggy","maggy-test"):
     for folder in ("logos","plans","pwa"):
         for original in (Path("profiles/maggy/assets")/folder).rglob("*"):
             if original.is_file():

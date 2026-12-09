@@ -117,3 +117,5 @@ Les nouveaux plans Android PNG/JPEG/WebP sont vérifiés par décodage image pui
 Tests natifs simulés : signature WebP, référence et extension, relecture octet par octet, refus WebP hors Plans, rejet de signature invalide, coexistence d’un plan remplacé et d’un plan PNG inchangé dans deux niveaux. Les octets de test ne constituent pas une image décodable complète ; le décodage réel reste à tester sur appareil.
 
 Optimisation automatique des plans importés : côté maximal 2048 px, WebP qualité 0,88 si redimensionnement ou poids supérieur à 400 Kio ; conservation du fichier déjà adapté ou plus léger à dimensions égales. Pas de modification du fichier source. Stockage Android binaire ; PWA historique à migrer. Tests navigateur et lisibilité à confirmer.
+
+Audit Chromium : génération de deux images de test via canvas (640×480 et 4096×2048), vérification de conservation sans recompression de la petite et conversion WebP 2048×1024 de la grande. Contrôle du décodage du résultat. Exécution CI à confirmer.

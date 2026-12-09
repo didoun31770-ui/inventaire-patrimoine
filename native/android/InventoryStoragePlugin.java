@@ -157,7 +157,7 @@ public class InventoryStoragePlugin extends Plugin {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             String description=call.getString("description","");
             if(!description.isEmpty())intent.putExtra(Intent.EXTRA_TEXT,description);
-            getActivity().runOnUiThread(()->{try{getActivity().startActivity(Intent.createChooser(intent,"Partager avec"));call.resolve();}catch(Exception e){call.reject(e.getMessage(),e);}});
+            getActivity().runOnUiThread(()->{try{if(Boolean.TRUE.equals(call.getBoolean("preferLens",false)) && mime.startsWith("image/")){ for(String pkg:new String[]{"com.google.ar.lens","com.google.android.googlequicksearchbox"}){try{Intent direct=new Intent(intent);direct.setPackage(pkg);getActivity().startActivity(direct);JSObject result=new JSObject();result.put("direct",true);call.resolve(result);return;}catch(android.content.ActivityNotFoundException | SecurityException ignored){}} } getActivity().startActivity(Intent.createChooser(intent,"Partager avec"));JSObject result=new JSObject();result.put("direct",false);call.resolve(result);}catch(Exception e){call.reject(e.getMessage(),e);}});
         }catch(Exception e){call.reject(e.getMessage(),e);}
     }
 

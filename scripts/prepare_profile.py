@@ -4,7 +4,7 @@ Does not copy or migrate user data. Run in a disposable build checkout.
 import json,re,sys
 from pathlib import Path
 p=Path("core/js/profile.js")
-selected=sys.argv[1] if len(sys.argv)>1 else "maggy"
+selected=sys.argv[1] if len(sys.argv)>1 else "vierge"
 assert re.fullmatch(r"[a-z0-9_-]+",selected)
 source=Path("profiles",selected,"profile.json")
 if not source.is_file():

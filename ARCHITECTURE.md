@@ -18,3 +18,6 @@ Vérifier la référence de la branche originale avant et après chaque lot de r
 
 ## Contrôle d’assemblage
 Chaque compilation vérifie la liste exacte des plans du profil, l’identité binaire des ressources Maggy et l’absence de ses logos et icônes dans les déclinaisons neutres. Les futurs plans propres à Bruno ou Jalberterie nécessiteront leur assemblage depuis le profil correspondant.
+
+## Configuration source neutre
+core/js/profile.js contient uniquement le profil Vierge par défaut. L’assemblage sans argument sélectionne Vierge ; les workflows sélectionnent explicitement Maggy ou le profil de leur matrice. Le fichier source seul n’est pas une distribution prête à déployer : les ressources sont assemblées avant publication.

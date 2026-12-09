@@ -35,7 +35,7 @@ jobs:
       - name: Prepare profile identity
         run: |
           if [ '${{ matrix.profile }}' = maggy ]; then
-            python3 scripts/prepare_profile.py
+            python3 scripts/prepare_profile.py maggy
           else
             python3 scripts/prepare_profile.py '${{ matrix.profile }}'
           fi

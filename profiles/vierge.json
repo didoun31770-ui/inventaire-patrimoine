@@ -26,5 +26,6 @@
   },
   "storageFolder": "Inventaire Vierge",
   "archivePrefix": "Inventaire-Vierge",
-  "defaultNavigation": "tree"
+  "defaultNavigation": "tree",
+  "propertyName": "Inventaire patrimonial"
 }

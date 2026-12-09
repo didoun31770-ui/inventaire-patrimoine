@@ -2011,5 +2011,6 @@
     "touchIcon": "images/pwa/icon.png"
   },
   "storageFolder": "Inventaire Maggy",
-  "archivePrefix": "Inventaire-Maggy"
+  "archivePrefix": "Inventaire-Maggy",
+  "propertyName": "Château de Savignac-Mona"
 }

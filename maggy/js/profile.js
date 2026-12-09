@@ -1,4 +1,3 @@
-/* Configuration du profil, sans données utilisateur. */
 window.InventoryProfile = {
   "schemaVersion": 1,
   "id": "maggy",
@@ -2012,5 +2011,6 @@ window.InventoryProfile = {
     "touchIcon": "images/pwa/icon.png"
   },
   "storageFolder": "Inventaire Maggy",
-  "archivePrefix": "Inventaire-Maggy"
+  "archivePrefix": "Inventaire-Maggy",
+  "propertyName": "Château de Savignac-Mona"
 };

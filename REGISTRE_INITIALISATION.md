@@ -43,3 +43,6 @@ Les propriétaires personnalisés peuvent être qualifiés de personne physique,
 
 ## Transmission et bénéficiaires
 Le registre des destinataires existe déjà dans les données locales (`recipients38`), indépendamment des propriétaires. L’assistant pourra proposer de le préremplir facultativement, sans créer d’attribution automatique. Les identifiants restent stables lors du renommage ; les doublons de noms sont refusés. Les messages et souvenirs restent privés, et la désignation ne vaut pas testament. Les tests de restauration et de confidentialité restent nécessaires.
+
+## Nom du patrimoine personnalisable
+Le nom est modifiable dans Réglages → Identité du patrimoine et stocké dans `state.identity.propertyName`. Le nom initial du profil reste le repli. Les en-têtes et les exports reçoivent le nom effectif, sans modifier l’identité Android. Import de logo local et tests de restauration à réaliser séparément.

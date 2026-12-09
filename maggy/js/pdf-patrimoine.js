@@ -77,7 +77,7 @@
     }
     function centered(t,y,size,f){page.drawText(t,{x:(595.28-f.widthOfTextAtSize(t,size))/2,y,size,font:f,color:ink});}
     centered(info.presentation==='summary'?'RÉPERTOIRE SYNTHÉTIQUE':'CATALOGUE PRESTIGE',570,25,bold);
-    centered(globalThis.InventoryProfile?.propertyName || 'Inventaire patrimonial',530,19,font);
+    centered(info.propertyName || globalThis.InventoryProfile?.propertyName || 'Inventaire patrimonial',530,19,font);
     centered(info.count+' objet(s)',450,16,font);
     centered(info.date,420,14,font);
     centered(info.invoices?'Avec justificatifs':'Sans justificatifs',390,14,font);

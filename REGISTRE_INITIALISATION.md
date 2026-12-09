@@ -54,3 +54,6 @@ Tests automatisés ajoutés au coordinateur d’archives natives : référence d
 
 ## Import du logo Android
 Import PNG/JPEG activé dans Identité du patrimoine sur Android uniquement, avec décodage préalable, stockage par référence, affichage via URL objet et réutilisation dans les PDF modernes et les deux moteurs canvas. Le JSON portable historique est bloqué en présence d’un logo personnalisé avec indication d’utiliser le ZIP natif, pour éviter une conversion Data URI. PWA et tests de bout en bout restent à réaliser.
+
+## Nom affiché de l’application
+Champ facultatif dans Identité du patrimoine, conservé dans `state.identity.appName`, avec repli sur le profil. Le bandeau, le titre de page et le rapport HTML utilisent le nom effectif. Le nom du lanceur Android et le manifeste PWA restent des paramètres de compilation, non modifiés par ce réglage. Tests CI et téléphone à confirmer.

@@ -45,5 +45,42 @@
     if(!annotations){annotations=doc.context.obj([]);page.node.set(PDFName.of('Annots'),annotations);}
     annotations.push(ref);
   }
-  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link});
+  function hierarchy(items,rooms,levels){
+    const groups=new Map();
+    const roomMap=new Map(rooms.map(r=>[r.id,r]));
+    const rank=new Map(levels.map((l,i)=>[l,i]));
+    for(const item of items){
+      const room=roomMap.get(item.room);
+      const level=room?.level||'Non localisé';
+      if(!groups.has(level))groups.set(level,new Map());
+      const rs=groups.get(level), key=room?.id||'';
+      if(!rs.has(key))rs.set(key,{id:key,name:room?.name||'Pièce non renseignée',items:[]});
+      rs.get(key).items.push(item);
+    }
+    const compare=(a,b)=>String(a).localeCompare(String(b),'fr',{numeric:true,sensitivity:'base'});
+    return [...groups].sort(([a],[b])=>(rank.get(a)??Infinity)-(rank.get(b)??Infinity)||compare(a,b)).map(([level,rs])=>({
+      level,rooms:[...rs.values()].sort((a,b)=>compare(a.name,b.name)).map(r=>({...r,items:r.items.slice().sort((a,b)=>compare(a.name,b.name)||compare(a.id,b.id))}))
+    }));
+  }
+  async function cover(doc,info){
+    const {StandardFonts,rgb}=api();
+    const font=await doc.embedFont(StandardFonts.Helvetica);
+    const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+    const page=doc.addPage([595.28,841.89]);
+    const ink=rgb(.32,.42,.47);
+    page.drawRectangle({x:0,y:0,width:595.28,height:841.89,color:rgb(.97,.95,.91)});
+    if(info.logo){
+      const image=await doc.embedPng(info.logo);
+      const size=image.scale(Math.min(200/image.width,150/image.height));
+      page.drawImage(image,{x:(595.28-size.width)/2,y:650,...size});
+    }
+    function centered(t,y,size,f){page.drawText(t,{x:(595.28-f.widthOfTextAtSize(t,size))/2,y,size,font:f,color:ink});}
+    centered('INVENTAIRE PATRIMONIAL',570,25,bold);
+    centered('Château de Savignac-Mona',530,19,font);
+    centered(info.count+' objet(s)',450,16,font);
+    centered(info.date,420,14,font);
+    centered(info.invoices?'Avec justificatifs':'Sans justificatifs',390,14,font);
+    return page;
+  }
+  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover});
 })(globalThis);

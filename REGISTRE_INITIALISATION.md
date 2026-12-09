@@ -46,3 +46,6 @@ Le registre des destinataires existe déjà dans les données locales (`recipien
 
 ## Nom du patrimoine personnalisable
 Le nom est modifiable dans Réglages → Identité du patrimoine et stocké dans `state.identity.propertyName`. Le nom initial du profil reste le repli. Les en-têtes et les exports reçoivent le nom effectif, sans modifier l’identité Android. Import de logo local et tests de restauration à réaliser séparément.
+
+## Logo : stockage binaire préparatoire
+Deux fonctions natives permettent d’enregistrer et relire une image PNG/JPEG par référence et empreinte SHA-256, sans Data URI. Limite provisoire 10 Mo. Le pont Android existant transporte les octets encodés, sans les intégrer au code ni aux métadonnées. Avant activation de l’import, adapter les sauvegardes portables historiques qui hydratent les références en Data URI, et prévoir le stockage PWA. Aucun changement de logo utilisateur n’est encore activé.

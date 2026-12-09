@@ -114,5 +114,28 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
   queue=task;await task;return clean;
  }finally{restoreBusy=false}
 }
-return {native,api,load,save,recover,isMediaRef,archiveSnapshot,validateArchiveSnapshot,restoreArchive,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
+// Binary media entry point: no data URL is created by these methods.
+async function storeImageBlob(blob){
+ if(!(blob instanceof Blob)||!['image/png','image/jpeg'].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw Error('Image PNG ou JPEG de 10 Mo maximum requise');
+ const bytes=new Uint8Array(await blob.arrayBuffer()),mime=blob.type;
+ const png=bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
+ const jpeg=bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+ if(mime==='image/png'?!png:!jpeg)throw Error('Format image invalide');
+ const digest=await hash(bytes),folder='Photographies',name=digest+(mime==='image/png'?'.png':'.jpg');
+ await write(folder,name,mime,bytes);
+ const check=await read(folder,name);
+ if(!check.exists||await hash(decode(check.bytes))!==digest)throw Error('Vérification du média impossible');
+ known.add(folder+'/'+name);
+ return validateMediaRef({$inventoryMedia:1,folder,name,mime,digest});
+}
+async function resolveImageBlob(value){
+ const ref=validateMediaRef(value);
+ if(!['image/png','image/jpeg'].includes(ref.mime))throw Error('Format image invalide');
+ const result=await read(ref.folder,ref.name);
+ if(!result.exists)throw Error('Image manquante');
+ const bytes=decode(result.bytes);
+ if(await hash(bytes)!==ref.digest)throw Error('Image altérée');
+ return new Blob([bytes],{type:ref.mime});
+}
+return {native,api,load,save,recover,isMediaRef,storeImageBlob,resolveImageBlob,archiveSnapshot,validateArchiveSnapshot,restoreArchive,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
 })();

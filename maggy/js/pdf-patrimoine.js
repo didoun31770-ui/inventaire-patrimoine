@@ -172,5 +172,71 @@
     }
     return result;
   }
-  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover,contents,bookmarks,annexes});
+  async function assemble({items,rooms,levels,info,read,render,includeInvoices}){
+    const {PDFDocument,StandardFonts,rgb}=api();
+    const doc=await PDFDocument.create();
+    const font=await doc.embedFont(StandardFonts.Helvetica);
+    const ink=rgb(.32,.42,.47);
+    await cover(doc,{...info,count:items.length,invoices:includeInvoices});
+    const groups=hierarchy(items,rooms,levels);
+    const entries=[],outline=[],objects=new Map(),footers=[];
+    const invoices=includeInvoices?await collectInvoices(items,read):[];
+    const byObject=new Map();
+    for(const [i,invoice] of invoices.entries())for(const object of invoice.objects)byObject.set(object.id,i);
+    // Reserve destinations before composing the contents; reorder pages afterwards.
+    for(const group of groups){
+      const levelNode={title:group.level,children:[]};
+      outline.push(levelNode);entries.push({...levelNode,depth:0,node:levelNode});
+      for(const room of group.rooms){
+        const roomNode={title:room.name,children:[]};
+        levelNode.children.push(roomNode);entries.push({...roomNode,depth:1,node:roomNode});
+        for(const item of room.items){
+          const source=await PDFDocument.load(await render(item));
+          const copied=await doc.copyPages(source,source.getPageIndices());
+          if(!copied.length)throw new Error('Fiche vide : '+item.name);
+          const pages=copied.map(p=>doc.addPage(p));
+          const node={title:item.name||'Objet',target:pages[0]};
+          roomNode.children.push(node);entries.push({...node,depth:2,node});
+          roomNode.target??=pages[0];levelNode.target??=pages[0];
+          objects.set(item.id,pages[0]);
+          for(const page of pages)footers.push({page,invoice:byObject.get(item.id)});
+        }
+      }
+    }
+    const annex=await annexes(doc,invoices);
+    if(annex.length){
+      const node={title:'Annexes — Factures et justificatifs',target:annex[0].divider,children:annex.map(a=>({title:a.label,target:a.divider}))};
+      outline.push(node);entries.push({...node,depth:0,node});
+      for(const child of node.children)entries.push({...child,depth:1,node:child});
+    }
+    const toc=await contents(doc,entries.map(e=>({...e,target:e.node.target})));
+    const tocPages=doc.getPages().slice(doc.getPages().indexOf(toc.first));
+    for(const page of tocPages){doc.removePage(doc.getPages().indexOf(page));doc.insertPage(1+tocPages.indexOf(page),page);}
+    for(const p of toc.pending)link(doc,p.page,p.rect,p.target);
+    function navigation(page,label,x,y,target){
+      page.drawText(label,{x,y,size:10,font,color:ink});
+      link(doc,page,[x,y-3,x+font.widthOfTextAtSize(label,10),y+12],target);
+    }
+    for(const f of footers){
+      navigation(f.page,'Retour au sommaire',35,35,toc.first);
+      if(f.invoice!==undefined)navigation(f.page,'Voir le justificatif '+(f.invoice+1),220,35,annex[f.invoice].divider);
+    }
+    for(const a of annex){
+      for(const ret of a.returns)if(objects.has(ret.id))link(doc,ret.page,ret.rect,objects.get(ret.id));
+      for(const page of new Set([a.divider,...a.returns.map(r=>r.page)]))navigation(page,'Retour au sommaire',35,35,toc.first);
+      // Original invoice pages are not painted over; use a PDF link annotation
+      // in the bottom margin to return to the association page.
+      for(const page of a.pages){const {width}=page.getSize();link(doc,page,[0,0,width,24],a.divider);}
+    }
+    bookmarks(doc,[{title:'Sommaire',target:toc.first},...outline]);
+    const pages=doc.getPages();
+    for(const [i,page] of pages.entries()){
+      if(annex.some(a=>a.pages.includes(page)))continue;
+      const label=(i+1)+' / '+pages.length;
+      page.drawText(label,{x:page.getWidth()-35-font.widthOfTextAtSize(label,10),y:15,size:10,font,color:ink});
+    }
+    doc.setTitle('Inventaire patrimonial');
+    return doc.save();
+  }
+  root.PatrimoinePDF=Object.freeze({collectInvoices,appendInvoice,link,hierarchy,cover,contents,bookmarks,annexes,assemble});
 })(globalThis);

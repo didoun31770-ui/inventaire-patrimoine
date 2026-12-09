@@ -75,7 +75,7 @@
       page.drawImage(image,{x:(595.28-size.width)/2,y:650,...size});
     }
     function centered(t,y,size,f){page.drawText(t,{x:(595.28-f.widthOfTextAtSize(t,size))/2,y,size,font:f,color:ink});}
-    centered('INVENTAIRE PATRIMONIAL',570,25,bold);
+    centered(info.presentation==='summary'?'RÉPERTOIRE SYNTHÉTIQUE':'CATALOGUE PRESTIGE',570,25,bold);
     centered('Château de Savignac-Mona',530,19,font);
     centered(info.count+' objet(s)',450,16,font);
     centered(info.date,420,14,font);
@@ -200,6 +200,25 @@
     const invoices=includeInvoices?await collectInvoices(items,read):[];
     const byObject=new Map();
     for(const [i,invoice] of invoices.entries())for(const object of invoice.objects)byObject.set(object.id,i);
+    const summaryLinks=[];
+    const summaryBold=await doc.embedFont(StandardFonts.HelveticaBold);
+    let summaryPage,summaryY=0;
+    function summaryNew(){summaryPage=doc.addPage([595.28,841.89]);summaryPage.drawText('Répertoire synthétique',{x:40,y:790,size:23,font:summaryBold,color:ink});summaryY=745;footers.push({page:summaryPage});}
+    function safe(t){return Array.from(String(t??'').replace(/[\r\n]/g,' ')).map(c=>{try{font.encodeText(c);return c}catch{return '?'}}).join('');}
+    function fit(t,size,width){t=safe(t);while(t.length&&font.widthOfTextAtSize(t,size)>width)t=t.slice(0,-1);return t;}
+    async function summaryRow(item,group,room){
+      if(!summaryPage||summaryY<155)summaryNew();
+      const page=summaryPage,y=summaryY;
+      if(info.showRoom)page.drawText(fit(group.level+' / '+room.name,10,510),{x:40,y,size:10,font,color:ink});
+      let x=40;
+      if(info.showPhotos&&item.photos?.length&&info.readPhoto){try{const bytes=await info.readPhoto(item.photos[0]);const im=await doc.embedPng(bytes);const z=im.scale(Math.min(78/im.width,70/im.height));page.drawImage(im,{x:40+(78-z.width)/2,y:y-82+(70-z.height)/2,...z});x=130;}catch{}}
+      page.drawText(fit(item.name||'Objet',15,555-x),{x,y:y-22,size:15,font:summaryBold,color:ink});
+      page.drawText(fit(item.category||'Non renseignée',11,555-x),{x,y:y-40,size:11,font,color:ink});
+      if(info.showEstimate)page.drawText('Estimation : '+(item.estimate!=null&&String(item.estimate).trim()!==''&&Number.isFinite(Number(item.estimate))?Number(item.estimate).toFixed(0)+' EUR':'Non renseignée'),{x,y:y-56,size:11,font,color:ink});
+      const invoice=byObject.get(item.id);
+      if(invoice!==undefined){const label='Voir le justificatif '+(invoice+1);page.drawText(label,{x,y:y-72,size:10,font,color:ink});summaryLinks.push({page,rect:[x,y-75,x+font.widthOfTextAtSize(label,10),y-60],invoice});}
+      page.drawLine({start:{x:40,y:y-92},end:{x:555,y:y-92},thickness:.5,color:rgb(.8,.8,.8)});summaryY-=108;return page;
+    }
     // Reserve destinations before composing the contents; reorder pages afterwards.
     for(const group of groups){
       const levelNode={title:group.level,children:[]};
@@ -208,6 +227,7 @@
         const roomNode={title:room.name,children:[]};
         levelNode.children.push(roomNode);entries.push({...roomNode,depth:1,node:roomNode});
         for(const item of room.items){
+          if(info.presentation==='summary'){const page=await summaryRow(item,group,room);const node={title:safe(item.name||'Objet'),target:page};roomNode.children.push(node);entries.push({...node,depth:2,node});roomNode.target??=page;levelNode.target??=page;objects.set(item.id,page);continue;}
           const source=await PDFDocument.load(await render(item));
           const copied=await doc.copyPages(source,source.getPageIndices());
           if(!copied.length)throw new Error('Fiche vide : '+item.name);
@@ -227,6 +247,7 @@
       outline.push(node);entries.push({...node,depth:0,node});
       for(const child of node.children)entries.push({...child,depth:1,node:child});
     }
+    for(const l of summaryLinks)link(doc,l.page,l.rect,annex[l.invoice].divider);
     const toc=await contents(doc,entries.map(e=>({...e,target:e.node.target})));
     const tocPages=doc.getPages().slice(doc.getPages().indexOf(toc.first));
     for(const page of tocPages){doc.removePage(doc.getPages().indexOf(page));doc.insertPage(1+tocPages.indexOf(page),page);}

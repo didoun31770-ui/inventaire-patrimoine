@@ -111,3 +111,5 @@ La création ou modification d’une pièce refuse un doublon de nom dans le mê
 Audit Chromium : création de deux bâtiments avec RDC homonymes, création d’une pièce dans la grange, affectation d’un objet existant via sa fiche et vérification après rechargement. Résultat CI à confirmer.
 
 Audit Chromium étendu à l’ajout tardif d’un propriétaire et d’un bénéficiaire distincts, à leur affectation sur un objet déjà localisé et au contrôle de persistance après redémarrage. CI à confirmer.
+
+Les nouveaux plans Android PNG/JPEG/WebP sont vérifiés par décodage image puis enregistrés en fichiers binaires séparés avec empreinte SHA-256. Le logo reste PNG/JPEG. Le chemin PWA historique reste à migrer ; aucun nouveau fichier image encodé dans le code source.

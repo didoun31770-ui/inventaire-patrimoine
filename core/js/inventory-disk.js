@@ -119,12 +119,13 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
 // Binary media entry point: no data URL is created by these methods.
 async function storeImageBlob(blob,folder='Photographies'){
  if(!['Photographies','Plans'].includes(folder))throw Error('Dossier image invalide');
- if(!(blob instanceof Blob)||!['image/png','image/jpeg'].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw Error('Image PNG ou JPEG de 10 Mo maximum requise');
+ if(!(blob instanceof Blob)||!['image/png','image/jpeg',...(folder==='Plans'?['image/webp']:[])].includes(blob.type)||!blob.size||blob.size>10*1024*1024)throw Error('Image compatible de 10 Mo maximum requise');
  const bytes=new Uint8Array(await blob.arrayBuffer()),mime=blob.type;
  const png=bytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
  const jpeg=bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
- if(mime==='image/png'?!png:!jpeg)throw Error('Format image invalide');
- const digest=await hash(bytes),name=digest+(mime==='image/png'?'.png':'.jpg');
+ const webp=bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
+ if(mime==='image/png'?!png:mime==='image/jpeg'?!jpeg:!webp)throw Error('Format image invalide');
+ const digest=await hash(bytes),name=digest+({'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}[mime]);
  await write(folder,name,mime,bytes);
  const check=await read(folder,name);
  if(!check.exists||await hash(decode(check.bytes))!==digest)throw Error('Vérification du média impossible');
@@ -133,7 +134,7 @@ async function storeImageBlob(blob,folder='Photographies'){
 }
 async function resolveImageBlob(value){
  const ref=validateMediaRef(value);
- if(!['image/png','image/jpeg'].includes(ref.mime))throw Error('Format image invalide');
+ if(!['image/png','image/jpeg',...(ref.folder==='Plans'?['image/webp']:[])].includes(ref.mime))throw Error('Format image invalide');
  const result=await read(ref.folder,ref.name);
  if(!result.exists)throw Error('Image manquante');
  const bytes=decode(result.bytes);

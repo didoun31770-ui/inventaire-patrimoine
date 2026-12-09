@@ -109,3 +109,5 @@ Audit Chromium étendu : création d’un objet minimal, reprise de l’assistan
 La création ou modification d’une pièce refuse un doublon de nom dans le même niveau (comparaison normalisée), sans modifier les pièces existantes. Les noms identiques dans des niveaux distincts restent autorisés. Le bouton de plan détecte aussi les références binaires non chargées en mémoire. Syntaxe vérifiée ; tests fonctionnels à confirmer.
 
 Audit Chromium : création de deux bâtiments avec RDC homonymes, création d’une pièce dans la grange, affectation d’un objet existant via sa fiche et vérification après rechargement. Résultat CI à confirmer.
+
+Audit Chromium étendu à l’ajout tardif d’un propriétaire et d’un bénéficiaire distincts, à leur affectation sur un objet déjà localisé et au contrôle de persistance après redémarrage. CI à confirmer.

@@ -97,6 +97,26 @@ jobs:
               const located=await blank.evaluate(id=>{const item=state.items.find(o=>o.id===id);const room=state.rooms.find(r=>r.id===item.room);return {item,label:inventoryLevelLabel(room.level)}},saved.item.id);
               if(!located.label.includes('Grange test')||located.item.name!==saved.item.name||located.item.created!==saved.item.created||located.item.owner173!==saved.item.owner173)throw Error('Item relocation failed');
               console.log('Existing item relocated to the correct building and persisted');
+              await blank.evaluate(()=>ownerChoice173());
+              await blank.evaluate(()=>{window.testPrompts=['Propriétaire test','1'];window.originalTestPrompt=window.prompt;window.prompt=()=>window.testPrompts.shift()});
+              await blank.locator('#ownerAdd').click();
+              await blank.waitForFunction(()=>state.customOwners?.some(o=>o.name==='Propriétaire test'));
+              await blank.locator('[data-owner-edit]').first().waitFor();
+              await blank.locator('#ownerClose').click();
+              await blank.evaluate(async()=>{window.prompt=()=>'Bénéficiaire test';try{await addRecipient38()}finally{window.prompt=window.originalTestPrompt}});
+              const persons=await blank.evaluate(()=>({owner:state.customOwners.find(o=>o.name==='Propriétaire test'),recipient:people38().find(p=>p.name==='Bénéficiaire test')}));
+              if(!persons.owner||!persons.recipient||persons.owner.id===persons.recipient.id)throw Error('Person identities not isolated');
+              await blank.evaluate(id=>edit(id,''),saved.item.id);
+              await blank.locator('#obj details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+              await blank.locator('#obj select[name=owner173]').selectOption(persons.owner.id);
+              await blank.locator('#obj select[name=recipient38]').selectOption(persons.recipient.id);
+              await blank.evaluate(()=>document.getElementById('obj').requestSubmit());
+              await blank.locator('#obj').waitFor({state:'hidden'});
+              await blank.reload({waitUntil:'domcontentloaded'});
+              await blank.waitForFunction(({id,owner,recipient})=>state.items.some(o=>o.id===id&&o.owner173===owner&&o.recipient38===recipient),{id:saved.item.id,owner:persons.owner.id,recipient:persons.recipient.id});
+              const assigned=await blank.evaluate(id=>state.items.find(o=>o.id===id),saved.item.id);
+              if(assigned.room!==roomId||assigned.created!==saved.item.created||assigned.name!==saved.item.name)throw Error('Person assignment altered existing location or identity');
+              console.log('Owner and beneficiary independently assigned and persisted');
               if(blankErrors.length)throw Error(blankErrors.join('\n'));
               console.log('Blank profile: skipped setup, minimal item persisted after reload');
             } finally {await browser.close();}

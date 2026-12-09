@@ -4,14 +4,14 @@ Does not copy or migrate user data. Run in a disposable build checkout.
 import json,re,sys
 from pathlib import Path
 p=Path("maggy/js/profile.js")
-s=p.read_text()
-profile=json.loads(s.split("window.InventoryProfile = ",1)[1].strip().removesuffix(";"))
-if len(sys.argv)>1:
-    selected=sys.argv[1]
-    assert re.fullmatch(r"[a-z0-9_-]+",selected)
-    profile=json.loads(Path("profiles",selected+".json").read_text())
-    assert profile["id"]==selected
-    p.write_text("window.InventoryProfile = "+json.dumps(profile,ensure_ascii=False,indent=2)+";\n")
+selected=sys.argv[1] if len(sys.argv)>1 else "maggy"
+assert re.fullmatch(r"[a-z0-9_-]+",selected)
+source=Path("profiles",selected,"profile.json")
+if not source.is_file():
+    source=Path("profiles",selected+".json")
+profile=json.loads(source.read_text())
+assert profile["id"]==selected
+p.write_text("window.InventoryProfile = "+json.dumps(profile,ensure_ascii=False,indent=2)+";\n")
 # Restore the original Maggy artwork from the canonical profile assets.
 # Keep the legacy web paths stable until the web root migration is complete.
 if profile["id"] == "maggy":

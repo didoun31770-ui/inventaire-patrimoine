@@ -66,3 +66,6 @@ Le stockage d’images natif accepte désormais explicitement le dossier Plans, 
 
 ## Plans binaires : raccordement initial Android
 Les imports PNG/JPEG natifs utilisent le dossier Plans et des références vérifiées. L’affichage cartographique résout les références en URL objet ; les plans historiques restent lisibles. Le JSON portable est bloqué si un plan binaire est présent. Les PDF synchrones peuvent encore manquer un plan avant la fin du préchargement ; correction et tests nécessaires. WebP et PWA conservent provisoirement le mécanisme historique, à remplacer. Gestion de la durée de vie du cache à finaliser.
+
+## Plans et rapports : résolution avant export
+Les deux moteurs canvas attendent la résolution du plan binaire avant dessin ; les rapports HTML attendent les plans concernés après ouverture de leur fenêtre. Une localisation textuelle remplace le cadre graphique si aucun plan n’est défini. Les erreurs de lecture sont signalées dans les rapports HTML. Tests CI et essais de PDF sur téléphone restent nécessaires ; le moteur PDF moderne doit encore être vérifié séparément.

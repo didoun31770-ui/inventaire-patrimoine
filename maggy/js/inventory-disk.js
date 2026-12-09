@@ -69,5 +69,22 @@ async function recover(){if(generation<2)return null;const r=await read('Donnees
  queue=task.then(()=>{},()=>{});
  return task;
 }
-return {native,api,load,save,recover,isMediaRef,archiveSnapshot,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
+async function validateArchiveSnapshot(snapshot){
+ const clean=validateTree(snapshot);
+ if(!clean||clean.version!==1||!Array.isArray(clean.rooms)||!Array.isArray(clean.items)||!clean.plans||typeof clean.plans!=='object'||Array.isArray(clean.plans))throw Error('Métadonnées invalides');
+ for(const list of [clean.rooms,clean.items]){
+  const ids=new Set();
+  for(const item of list){if(!item||typeof item.id!=='string'||!item.id||typeof item.name!=='string'||ids.has(item.id))throw Error('Fiche invalide ou dupliquée');ids.add(item.id)}
+ }
+ const rooms=new Set(clean.rooms.map(r=>r.id));
+ for(const item of clean.items)if(item.room&&!rooms.has(item.room))throw Error('Pièce introuvable : '+item.room);
+ const refs=collectRefs(clean);
+ for(const value of refs){
+  const ref=JSON.parse(value);
+  const result=await api().verifyStoredMedia({folder:ref.folder,name:ref.name,digest:ref.digest});
+  if(!result.verified)throw Error('Média non vérifié : '+ref.name);
+ }
+ return clean;
+}
+return {native,api,load,save,recover,isMediaRef,archiveSnapshot,validateArchiveSnapshot,hydrate:async snapshot=>unpack(snapshot),resolveMedia};
 })();

@@ -15,3 +15,6 @@ Le répertoire core/ est désormais le répertoire web de compilation sur la bra
 
 ## Validation
 Vérifier la référence de la branche originale avant et après chaque lot de restructuration. Compiler Maggy et Vierge séparément sur la branche générique, contrôler les ressources et tester les parcours réels avant diffusion.
+
+## Contrôle d’assemblage
+Chaque compilation vérifie la liste exacte des plans du profil, l’identité binaire des ressources Maggy et l’absence de ses logos et icônes dans les déclinaisons neutres. Les futurs plans propres à Bruno ou Jalberterie nécessiteront leur assemblage depuis le profil correspondant.

@@ -62,6 +62,23 @@ for asset in [*profile["assets"].values(),*profile["planFiles"].values()]:
     path=Path(asset.split("?",1)[0])
     assert not path.is_absolute() and ".." not in path.parts
     assert (Path("core")/path).is_file(),asset
+# Fail the build if an unrelated floor plan remains in the assembled web root.
+expected_plans={Path(asset.split("?",1)[0]) for asset in profile["planFiles"].values()}
+actual_plans={path.relative_to("core") for path in Path("core/images/plans").rglob("*") if path.is_file()}
+assert actual_plans==expected_plans, (selected, actual_plans, expected_plans)
+if selected=="maggy":
+    for folder in ("logos","plans","pwa"):
+        for original in (Path("profiles/maggy/assets")/folder).rglob("*"):
+            if original.is_file():
+                assembled=Path("core/images")/original.relative_to("profiles/maggy/assets")
+                assert assembled.read_bytes()==original.read_bytes(), assembled
+else:
+    for folder in ("logos","pwa"):
+        for assembled in (Path("core/images")/folder).rglob("*.png"):
+            original=Path("profiles/maggy/assets")/assembled.relative_to("core/images")
+            if original.is_file():
+                assert assembled.read_bytes()!=original.read_bytes(), assembled
+print("Profile asset isolation verified:",selected)
 config=Path("capacitor.config.json")
 c=json.loads(config.read_text())
 c.update(appId=app_id,appName=profile["appName"])

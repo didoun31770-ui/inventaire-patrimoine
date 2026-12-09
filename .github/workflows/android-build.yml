@@ -49,9 +49,15 @@ jobs:
           cp node_modules/pdfjs-dist/legacy/build/pdf.mjs node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs maggy/vendor/pdfjs/
           cp -r node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts maggy/vendor/pdfjs/
           cp node_modules/pdfjs-dist/LICENSE maggy/vendor/pdfjs/
+      - name: Prepare profile identity
+        run: python3 scripts/prepare_profile.py
       - run: npx cap add android
       - name: Install native storage bridge
-        run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/
+        run: |
+          APP_ID=$(node -p "require('./capacitor.config.json').appId")
+          DEST="android/app/src/main/java/${APP_ID//./\/}"
+          test -d "$DEST"
+          cp native/android/*.java "$DEST/"
       - run: npx cap sync android
       - name: Configure CameraX and Android window insets
         run: |

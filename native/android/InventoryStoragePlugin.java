@@ -235,6 +235,52 @@ public class InventoryStoragePlugin extends Plugin {
         zip.closeEntry();
         manifest.put(new org.json.JSONObject().put("path",path).put("size",size).put("sha256",archiveHex(digest.digest())));
     }
+
+    @PluginMethod public void verifyMediaArchive(PluginCall call){
+        final String name=call.getString("name","");
+        new Thread(()->{
+            try{
+                Uri src=file("Sauvegardes",name,false,"");
+                if(src==null)throw new Exception("Archive absente");
+                java.util.HashMap<String,org.json.JSONObject> actual=new java.util.HashMap<>();
+                org.json.JSONObject manifest=null;
+                try(java.io.InputStream raw=getContext().getContentResolver().openInputStream(src)){
+                    if(raw==null)throw new Exception("Lecture impossible");
+                    try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.BufferedInputStream(raw))){
+                        java.util.zip.ZipEntry entry;byte[] buf=new byte[65536];long total=0;
+                        while((entry=zip.getNextEntry())!=null){
+                            String path=entry.getName();
+                            if(entry.isDirectory()||actual.containsKey(path)||path.startsWith("/")||path.contains("\\")||java.util.Arrays.asList(path.split("/")).contains(".."))throw new Exception("Chemin ZIP invalide");
+                            java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+                            java.io.ByteArrayOutputStream m=path.equals("manifeste-integrite.json")?new java.io.ByteArrayOutputStream():null;
+                            if(m!=null&&manifest!=null)throw new Exception("Manifeste dupliqué");
+                            long size=0;int n;
+                            while((n=zip.read(buf))!=-1){
+                                size+=n;total+=n;
+                                if(total>100L*1024*1024*1024)throw new Exception("Archive trop volumineuse");
+                                digest.update(buf,0,n);
+                                if(m!=null){if(size>16L*1024*1024)throw new Exception("Manifeste trop volumineux");m.write(buf,0,n);}
+                            }
+                            if(m!=null)manifest=new org.json.JSONObject(m.toString("UTF-8"));
+                            else actual.put(path,new org.json.JSONObject().put("size",size).put("sha256",archiveHex(digest.digest())));
+                            zip.closeEntry();
+                            if(actual.size()>100000)throw new Exception("Trop de fichiers");
+                        }
+                    }
+                }
+                if(manifest==null||manifest.getInt("format")!=2)throw new Exception("Manifeste absent ou incompatible");
+                org.json.JSONArray files=manifest.getJSONArray("files");
+                java.util.HashSet<String> seen=new java.util.HashSet<>();
+                for(int i=0;i<files.length();i++){
+                    org.json.JSONObject expected=files.getJSONObject(i);String path=expected.getString("path");
+                    org.json.JSONObject found=actual.get(path);
+                    if(!seen.add(path)||found==null||found.getLong("size")!=expected.getLong("size")||!found.getString("sha256").equals(expected.getString("sha256")))throw new Exception("Fichier absent ou altéré : "+path);
+                }
+                if(seen.size()!=actual.size()||!seen.contains("Donnees/inventaire-references.json"))throw new Exception("Archive incomplète");
+                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());call.resolve(result);
+            }catch(Exception e){call.reject(e.getMessage(),e);}
+        }).start();
+    }
     private static String archiveHex(byte[] bytes){
         StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();
     }

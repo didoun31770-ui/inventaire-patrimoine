@@ -3,9 +3,7 @@
   "id": "jalberterie",
   "appName": "Inventaire Jalberterie",
   "androidId": "fr.inventaire.patrimoine.jalberterie",
-  "initial": {
-    "RDC": []
-  },
+  "initial": {},
   "proposed": {},
   "renaissancePolys": {},
   "archPolys": {},
@@ -33,5 +31,30 @@
   "storageFolder": "Inventaire Jalberterie",
   "archivePrefix": "Inventaire-Jalberterie",
   "defaultNavigation": "tree",
-  "propertyName": "Domaine de la Jalberterie"
+  "propertyName": "Domaine de la Jalberterie",
+  "propertyBuildings": [
+    {
+      "id": "b-logis",
+      "name": "Corps de logis"
+    },
+    {
+      "id": "b-grange",
+      "name": "Grange"
+    },
+    {
+      "id": "b-pigeonnier",
+      "name": "Pigeonnier"
+    },
+    {
+      "id": "b-exterieurs",
+      "name": "Espaces extérieurs"
+    }
+  ],
+  "propertyLevels": [
+    {
+      "id": "l-exterieurs",
+      "buildingId": "b-exterieurs",
+      "name": "Extérieur"
+    }
+  ]
 }

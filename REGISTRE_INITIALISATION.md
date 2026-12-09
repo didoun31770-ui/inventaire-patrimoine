@@ -87,3 +87,6 @@ Le libellé de localisation vide est neutralisé (« Non renseignée / hors bât
 
 ## Profils Bruno et Jalberterie : identités de compilation
 Deux profils indépendants ajoutés, avec identifiants Android, bases locales, répertoires et préfixes d’archives distincts. Propriétaires proposés sans attribution automatique. Graphisme neutre provisoire, aucun plan ni pièce inventés ; arborescence Jalberterie à préconfigurer séparément. Matrice Android étendue aux quatre profils. Aucun transfert de données Maggy.
+
+## Arborescence initiale Jalberterie
+Corps de logis, grange, pigeonnier et espaces extérieurs déclarés dans le profil. Un niveau extérieur est proposé ; aucun étage intérieur ni pièce supposée. Les valeurs sont copiées uniquement lors de la création de l’état initial, jamais fusionnées dans une sauvegarde existante. Le sélecteur de dossier affiche le nom du profil. Syntaxe des scripts vérifiée ; tests fonctionnels à confirmer.

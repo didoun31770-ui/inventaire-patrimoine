@@ -237,6 +237,15 @@ public class InventoryStoragePlugin extends Plugin {
     }
 
 
+    @PluginMethod public void discardImportedArchive(PluginCall call){
+        try{
+            String name=call.getString("name","");
+            if(!name.matches("Import-[a-f0-9-]{36}\\.zip"))throw new Exception("Seules les copies temporaires peuvent être supprimées");
+            Uri uri=file("Sauvegardes",name,false,"");
+            if(uri!=null&&!DocumentsContract.deleteDocument(getContext().getContentResolver(),uri))throw new Exception("Suppression impossible");
+            call.resolve();
+        }catch(Exception e){call.reject(e.getMessage(),e);}
+    }
     @PluginMethod public void chooseArchive(PluginCall call){
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);

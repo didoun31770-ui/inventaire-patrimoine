@@ -99,7 +99,8 @@ async function restoreArchive(name,confirmRestore,progress=()=>{}){
   if(!snapshot||snapshot.version!==1||!Array.isArray(snapshot.items)||!Array.isArray(snapshot.rooms)||!snapshot.plans)throw Error('Métadonnées invalides');
   if(!await confirmRestore({items:snapshot.items.length,rooms:snapshot.rooms.length}))return null;
   progress('Restauration des médias…');
-  await api().restoreArchiveMedia({name});
+  if(!/^[a-f0-9]{64}$/.test(verified.archiveDigest||""))throw Error("Empreinte archive absente");
+  await api().restoreArchiveMedia({name,archiveDigest:verified.archiveDigest});
   progress('Vérification des associations…');
   const clean=await validateArchiveSnapshot(snapshot);
   progress('Enregistrement de l’inventaire…');

@@ -2,7 +2,7 @@ name: Android APK test
 on:
   workflow_dispatch:
   push:
-    branches: [dev-apk-android]
+    branches: [dev-apk-android, dev-inventaire-generique]
 jobs:
   build:
     runs-on: ubuntu-latest

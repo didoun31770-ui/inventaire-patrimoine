@@ -5,7 +5,7 @@ Statut : cahier des charges vivant, non assimilable à une fonctionnalité livr�
 
 | Paramètre | Initialisation | Consommateurs | État |
 |---|---|---|---|
-| Nom du patrimoine | Requis, modifiable | En-têtes, PDF, livrets | Profil implémenté ; saisie utilisateur à valider |
+| Nom du patrimoine | Facultatif ; repli Inventaire patrimonial | En-têtes, PDF, livrets | Profil implémenté ; saisie utilisateur à valider |
 | Nom de l’application | Facultatif | Interface ; identité Android compilée distincte | Profil implémenté |
 | Logo PNG/JPEG | Facultatif | Interface, PDF, livrets | Ressource de profil ; import local à développer |
 | Sous-titre | Facultatif | Documents | À développer |
@@ -27,7 +27,7 @@ Statut : cahier des charges vivant, non assimilable à une fonctionnalité livr�
 3. Lieux : bâtiments, niveaux, pièces, espaces extérieurs ; plans facultatifs.
 4. Personnes : propriétaires, bénéficiaires facultatifs.
 5. Stockage et autorisations nécessaires, puis récapitulatif et ouverture.
-Chaque étape facultative peut être ignorée et reprise dans les réglages. Préserver les données existantes ; ne pas relancer l’assistant pour un profil préconfiguré ou une migration déjà initialisée. Ne pas demander de permissions sans nécessité.
+Toutes les étapes de personnalisation sont facultatives, sans exception. Un bouton « Commencer directement » permet de quitter l’assistant dès son premier écran ; « Passer » est disponible à chaque étape. Aucun logo, propriétaire, bénéficiaire, bâtiment, niveau, pièce ou plan ne conditionne l’accès à l’inventaire. Les réglages restent accessibles ultérieurement. Seule la disponibilité d’un stockage persistant est une nécessité technique pour enregistrer sur Android ; expliquer cette distinction sans imposer de personnalisation. Les objets sans propriétaire, bénéficiaire ou localisation doivent être enregistrables, avec libellés de repli non désignés. Ne créer aucune attribution fictive. Tester le parcours intégralement ignoré, la création d’un objet minimal, puis l’enrichissement ultérieur sans perte de données. Préserver les données existantes ; ne pas relancer l’assistant pour un profil préconfiguré ou une migration déjà initialisée. Ne pas demander de permissions sans nécessité.
 
 ## Contrat de migration
 Pour chaque extraction : inscrire le paramètre, sa source de profil, son emplacement utilisateur, ses consommateurs, sa valeur de repli, sa persistance et les tests Maggy/Vierge. Une ligne ne devient validée qu’après vérification fonctionnelle. Les ressources utilisateur restent dans le stockage local, séparées du code et référencées sans images Base64 ni Data URI. Aucun média utilisateur sur GitHub. Les logos importés ne changent pas automatiquement l’identité Android ni l’icône du lanceur. Sans plan, conserver la localisation textuelle. Préserver les modèles PDF, les liens et la mise en page. Ne jamais écraser une personnalisation lors d’une mise à jour.

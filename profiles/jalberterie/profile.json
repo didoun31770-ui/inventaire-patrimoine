@@ -8,14 +8,14 @@
       [
         50,
         50,
-        "Gîte R+1 — 15 m²"
+        "Gîte R+1"
       ]
     ],
     "l-pigeonnier-r2": [
       [
         50,
         50,
-        "Gîte R+2 — 15 m²"
+        "Gîte R+2"
       ]
     ]
   },
@@ -29,7 +29,15 @@
     "other": "Autre propriétaire",
     "none": "Non désigné"
   },
-  "planFiles": {},
+  "planFiles": {
+    "l-logis-rdc": "images/plans/rdc.webp",
+    "l-logis-r1": "images/plans/r1.webp",
+    "l-logis-combles": "images/plans/combles.webp",
+    "l-grange-rdc": "images/plans/rdc.webp",
+    "l-grange-r1": "images/plans/r1.webp",
+    "l-grange-combles": "images/plans/combles.webp",
+    "l-exterieurs": "images/plans/masse.webp"
+  },
   "databaseName": "inventaire-jalberterie",
   "defaultOwnerChoices": [
     "none",
@@ -92,6 +100,51 @@
       "id": "l-pigeonnier-r2",
       "buildingId": "b-pigeonnier",
       "name": "R+2"
+    },
+    {
+      "id": "l-logis-rdc",
+      "buildingId": "b-logis",
+      "name": "RDC"
+    },
+    {
+      "id": "l-logis-r1",
+      "buildingId": "b-logis",
+      "name": "R+1"
+    },
+    {
+      "id": "l-logis-combles",
+      "buildingId": "b-logis",
+      "name": "Combles"
+    },
+    {
+      "id": "l-grange-rdc",
+      "buildingId": "b-grange",
+      "name": "RDC"
+    },
+    {
+      "id": "l-grange-r1",
+      "buildingId": "b-grange",
+      "name": "R+1"
+    },
+    {
+      "id": "l-grange-combles",
+      "buildingId": "b-grange",
+      "name": "Combles"
+    },
+    {
+      "id": "l-puits",
+      "buildingId": "b-puits",
+      "name": "Extérieur"
+    },
+    {
+      "id": "l-four",
+      "buildingId": "b-four",
+      "name": "RDC"
+    },
+    {
+      "id": "l-piscine",
+      "buildingId": "b-piscine",
+      "name": "Extérieur"
     }
   ]
 }

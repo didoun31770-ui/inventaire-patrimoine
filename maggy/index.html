@@ -493,3 +493,34 @@ async function exportAutonomous179(){
  finally{autonomousBusy179=false}
 }
 </script>
+
+<script>
+async function nativeArchive179(mode){
+ if(!window.InventoryDisk?.native())return;
+ const dialog=document.createElement('dialog'),status=document.createElement('p');
+ dialog.setAttribute('aria-label','Opération de sauvegarde');
+ status.setAttribute('role','status');dialog.append(status);
+ dialog.addEventListener('cancel',e=>e.preventDefault());
+ document.body.append(dialog);dialog.showModal();
+ const progress=t=>{status.textContent=t};
+ try{
+  const api=InventoryDisk.api();
+  if(mode==='restore'){
+   progress('Sélection du ZIP…');
+   const selected=await api.chooseArchive();
+   const next=await InventoryDisk.restoreArchive(selected.name,summary=>confirm('Remplacer l’inventaire par '+summary.items+' objet(s) et '+summary.rooms+' pièce(s) ?'),progress);
+   if(next){state=next;home();alert('Restauration terminée.')}
+  }else{
+   progress('Préparation des références…');
+   const snapshot=await InventoryDisk.archiveSnapshot(state);
+   progress('Écriture progressive du ZIP…');
+   const result=await api.streamMediaArchive({metadata:JSON.stringify(snapshot.state),media:snapshot.media,autonomous:mode==='full'});
+   progress('Vérification du ZIP…');
+   const verified=await api.verifyMediaArchive({name:result.name});
+   if(!verified.verified)throw Error('Archive non vérifiée');
+   await api.shareDocument({folder:result.folder,name:result.name,mime:'application/zip'});
+  }
+ }catch(e){alert('Opération impossible : '+e.message)}
+ finally{dialog.close();dialog.remove()}
+}
+</script>

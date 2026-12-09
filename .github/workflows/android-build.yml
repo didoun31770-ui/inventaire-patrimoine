@@ -5,6 +5,10 @@ on:
     branches: [dev-apk-android, dev-inventaire-generique]
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [maggy, vierge]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +29,13 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
           set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Prepare profile identity
+        run: |
+          if [ '${{ matrix.profile }}' = maggy ]; then
+            python3 scripts/prepare_profile.py
+          else
+            python3 scripts/prepare_profile.py '${{ matrix.profile }}'
+          fi
       - run: python3 scripts/check_resources.py
       - run: npm install
       - name: Test compact inventory A+
@@ -49,8 +60,6 @@ jobs:
           cp node_modules/pdfjs-dist/legacy/build/pdf.mjs node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs maggy/vendor/pdfjs/
           cp -r node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts maggy/vendor/pdfjs/
           cp node_modules/pdfjs-dist/LICENSE maggy/vendor/pdfjs/
-      - name: Prepare profile identity
-        run: python3 scripts/prepare_profile.py
       - run: npx cap add android
       - name: Install native storage bridge
         run: |
@@ -104,6 +113,6 @@ jobs:
           mv "${APK%.apk}-signed.apk" "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: inventaire-maggy-debug
+          name: inventaire-${{ matrix.profile }}-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

@@ -9,9 +9,38 @@ import androidx.activity.result.ActivityResult;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.*;
 
-@CapacitorPlugin(name="InventoryStorage")
+@CapacitorPlugin(name="InventoryStorage",permissions={@Permission(alias="microphone",strings={android.Manifest.permission.RECORD_AUDIO}),@Permission(alias="camera",strings={android.Manifest.permission.CAMERA})})
 public class InventoryStoragePlugin extends Plugin {
     private static final String[] DIRS={"Photographies","Miniatures","Factures","Plans","Enregistrements","Donnees","Sauvegardes","Exports"};
+    @PluginMethod public void accessStatus(PluginCall call){
+        JSObject out=new JSObject();out.put("microphone",getPermissionState("microphone").toString());out.put("camera",getPermissionState("camera").toString());call.resolve(out);
+    }
+    @PluginMethod public void authorizeAccess(PluginCall call){
+        String alias=call.getString("alias","");
+        if(!alias.equals("camera")&&!alias.equals("microphone")){call.reject("Autorisation inconnue");return;}
+        if(getPermissionState(alias)==PermissionState.GRANTED){accessStatus(call);return;}
+        requestPermissionForAlias(alias,call,"accessResult");
+    }
+    @PermissionCallback private void accessResult(PluginCall call){accessStatus(call);}
+    @PluginMethod public void openAppSettings(PluginCall call){
+        try{getActivity().startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getContext().getPackageName())));call.resolve();}catch(Exception e){call.reject(e.getMessage(),e);}
+    }
+    @PluginMethod public void probeStorage(PluginCall call){
+        new Thread(()->{
+            Uri probe=null;JSObject out=new JSObject();
+            try{
+                Uri t=tree(),r=root(),parent=child(t,r,"Donnees");
+                if(parent==null)throw new Exception("Dossier Donnees absent");
+                byte[] expected=java.util.UUID.randomUUID().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                probe=DocumentsContract.createDocument(getContext().getContentResolver(),parent,"application/octet-stream","Test-acces-"+java.util.UUID.randomUUID()+".tmp");
+                if(probe==null)throw new Exception("Création impossible");
+                try(java.io.OutputStream stream=getContext().getContentResolver().openOutputStream(probe,"wt")){if(stream==null)throw new Exception("Écriture impossible");stream.write(expected);}
+                try(java.io.InputStream stream=getContext().getContentResolver().openInputStream(probe)){if(stream==null)throw new Exception("Lecture impossible");for(byte b:expected)if(stream.read()!=(b&255))throw new Exception("Lecture différente");if(stream.read()!=-1)throw new Exception("Taille différente");}
+                if(!DocumentsContract.deleteDocument(getContext().getContentResolver(),probe))throw new Exception("Nettoyage impossible");probe=null;out.put("ok",true);
+            }catch(Exception e){out.put("ok",false);out.put("message",e.getMessage());}finally{if(probe!=null)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),probe);}catch(Exception ignored){}}
+            call.resolve(out);
+        }).start();
+    }
     @PluginMethod public void choose(PluginCall call) {
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);

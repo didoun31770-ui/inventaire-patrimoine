@@ -21,3 +21,5 @@ Chaque compilation vérifie la liste exacte des plans du profil, l’identité b
 
 ## Configuration source neutre
 core/js/profile.js contient uniquement le profil Vierge par défaut. L’assemblage sans argument sélectionne Vierge ; les workflows sélectionnent explicitement Maggy ou le profil de leur matrice. Le fichier source seul n’est pas une distribution prête à déployer : les ressources sont assemblées avant publication.
+
+Le contrôle scripts/check_profiles.py vérifie à chaque push les identités distinctes, les paramètres historiques Maggy et les chemins relatifs des ressources. Aucun accès aux données utilisateurs.

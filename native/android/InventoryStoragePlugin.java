@@ -242,6 +242,7 @@ public class InventoryStoragePlugin extends Plugin {
             try{
                 Uri src=file("Sauvegardes",name,false,"");
                 if(src==null)throw new Exception("Archive absente");
+                String archiveDigest=digestDocument(src);
                 java.util.HashMap<String,org.json.JSONObject> actual=new java.util.HashMap<>();
                 String metadata=null;
                 org.json.JSONObject manifest=null;
@@ -279,7 +280,8 @@ public class InventoryStoragePlugin extends Plugin {
                     if(!seen.add(path)||found==null||found.getLong("size")!=expected.getLong("size")||!found.getString("sha256").equals(expected.getString("sha256")))throw new Exception("Fichier absent ou altéré : "+path);
                 }
                 if(seen.size()!=actual.size()||!seen.contains("Donnees/inventaire-references.json"))throw new Exception("Archive incomplète");
-                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());result.put("metadata",metadata);call.resolve(result);
+                if(!archiveDigest.equals(digestDocument(src)))throw new Exception("Archive modifiée pendant la vérification");
+                JSObject result=new JSObject();result.put("verified",true);result.put("files",seen.size());result.put("metadata",metadata);result.put("archiveDigest",archiveDigest);call.resolve(result);
             }catch(Exception e){call.reject(e.getMessage(),e);}
         }).start();
     }
@@ -291,6 +293,8 @@ public class InventoryStoragePlugin extends Plugin {
             try{
                 Uri src=file("Sauvegardes",name,false,"");
                 if(src==null)throw new Exception("Archive absente");
+                String expectedArchive=call.getString("archiveDigest","");
+                if(!expectedArchive.matches("[a-f0-9]{64}")||!expectedArchive.equals(digestDocument(src)))throw new Exception("Archive modifiée ou non vérifiée");
                 int restored=0,reused=0;
                 java.util.HashSet<String> seen=new java.util.HashSet<>();
                 try(java.io.InputStream raw=getContext().getContentResolver().openInputStream(src)){
@@ -331,6 +335,7 @@ public class InventoryStoragePlugin extends Plugin {
                         }
                     }
                 }
+                if(!expectedArchive.equals(digestDocument(src)))throw new Exception("Archive modifiée pendant la restauration");
                 JSObject result=new JSObject();result.put("restored",restored);result.put("reused",reused);call.resolve(result);
             }catch(Exception e){
                 for(Uri u:created)try{DocumentsContract.deleteDocument(getContext().getContentResolver(),u);}catch(Exception ignored){}

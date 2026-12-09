@@ -26,6 +26,17 @@ if profile["id"] == "maggy":
         assert (source / folder).is_dir(), folder
         shutil.copytree(source / folder, Path("core/images") / folder,
                         dirs_exist_ok=True)
+# Other profiles may supply their own plans; copy only explicitly declared files.
+if selected != "maggy":
+    for asset in set(profile["planFiles"].values()):
+        relative=Path(asset.split("?",1)[0])
+        assert relative.parts[:2]==("images","plans") and ".." not in relative.parts, asset
+        original=Path("profiles",selected,"assets","plans",*relative.parts[2:])
+        assert original.is_file(), original
+        destination=Path("core")/relative
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(original,destination)
+        assert destination.read_bytes()==original.read_bytes(), destination
 # Render neutral artwork only in the disposable selected-profile build.
 if profile["id"] != "maggy":
     import subprocess
@@ -49,7 +60,7 @@ shell_match=re.search(r"const SHELL=(\[.*?\]);",worker_text)
 assert shell_match
 shell=json.loads(shell_match.group(1))
 shell=[asset for asset in shell if not asset.startswith("./images/plans/")]
-shell.extend("./"+asset for asset in profile["planFiles"].values())
+shell.extend("./"+asset for asset in sorted(set(profile["planFiles"].values())))
 for asset in shell:
     assert (Path("core")/asset.split("?",1)[0]).exists(),asset
 worker_text=worker_text[:shell_match.start(1)]+json.dumps(shell)+worker_text[shell_match.end(1):]

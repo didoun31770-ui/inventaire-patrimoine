@@ -119,3 +119,5 @@ Tests natifs simulés : signature WebP, référence et extension, relecture octe
 Optimisation automatique des plans importés : côté maximal 2048 px, WebP qualité 0,88 si redimensionnement ou poids supérieur à 400 Kio ; conservation du fichier déjà adapté ou plus léger à dimensions égales. Pas de modification du fichier source. Stockage Android binaire ; PWA historique à migrer. Tests navigateur et lisibilité à confirmer.
 
 Audit Chromium : génération de deux images de test via canvas (640×480 et 4096×2048), vérification de conservation sans recompression de la petite et conversion WebP 2048×1024 de la grande. Contrôle du décodage du résultat. Exécution CI à confirmer.
+
+Assemblage des plans propres aux profils non Maggy : copie exclusive des ressources déclarées dans planFiles depuis profiles/<id>/assets/plans, vérification des chemins et des octets, déduplication du cache hors ligne. Les fichiers Jalberterie restent à intégrer.

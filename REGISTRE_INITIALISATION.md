@@ -72,3 +72,6 @@ Les deux moteurs canvas attendent la résolution du plan binaire avant dessin ; 
 
 ## PDF Prestige : identifiants de niveaux
 Le moteur conserve les identifiants uniques pour les regroupements et utilise une table distincte de libellés pour l’affichage. Les fiches détaillées Prestige passent par pdf57, déjà raccordé à la résolution des plans binaires. Test PDF multi-niveaux homonymes ajouté (génération et présence des signets ; contrôle détaillé des destinations à compléter).
+
+## Mémoire des plans Android
+Suppression du préchargement systématique à l’accueil : résolution à la demande dans les cartes et exports. Les lectures simultanées d’une même référence sont mutualisées. Les URL objet des plans remplacés ou absents après restauration sont révoquées. Les plans actifs déjà consultés restent en cache pour préserver les fenêtres de rapport ouvertes ; mesure réelle de mémoire et de latence à effectuer.

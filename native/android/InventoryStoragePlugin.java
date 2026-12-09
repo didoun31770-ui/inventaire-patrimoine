@@ -336,6 +336,17 @@ public class InventoryStoragePlugin extends Plugin {
             }
         }).start();
     }
+    @PluginMethod public void verifyStoredMedia(PluginCall call){
+        new Thread(()->{
+            try{
+                String folder=call.getString("folder",""),name=call.getString("name",""),digest=call.getString("digest","");
+                if(!java.util.Arrays.asList("Plans","Enregistrements","Factures","Miniatures","Photographies").contains(folder)||!digest.matches("[a-f0-9]{64}")||!name.startsWith(digest+"."))throw new Exception("Référence invalide");
+                Uri uri=file(folder,name,false,"");
+                if(uri==null||!digest.equals(digestDocument(uri)))throw new Exception("Média absent ou altéré : "+name);
+                JSObject result=new JSObject();result.put("verified",true);call.resolve(result);
+            }catch(Exception e){call.reject(e.getMessage(),e);}
+        }).start();
+    }
     private String digestDocument(Uri uri) throws Exception{
         java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
         try(java.io.InputStream in=getContext().getContentResolver().openInputStream(uri)){

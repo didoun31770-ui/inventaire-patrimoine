@@ -28,5 +28,27 @@ async function render(original,edit={},max=0){
   return await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('Conversion impossible')),'image/jpeg',.94));
  }finally{if(original instanceof Blob)URL.revokeObjectURL(url);}
 }
-root.InventoryPhotoEditor=Object.freeze({normalize,render});
+async function open(original,initial={}){
+ let edit=normalize(initial),zoom=1,revision=0,closed=false;
+ const d=document.createElement('dialog');
+ d.style.cssText='width:94%;max-width:760px;max-height:90dvh;overflow:auto';
+ d.innerHTML='<header style="position:static">Modifier la photographie</header><div data-scroll style="height:48dvh;overflow:auto;background:#555"><div data-stage style="position:relative;width:100%;touch-action:none"><img data-image alt="Photographie à recadrer" style="display:block;width:100%;height:auto;pointer-events:none"><div data-crop style="position:absolute;border:2px solid white;box-shadow:0 0 0 200vmax #0006;box-sizing:border-box;touch-action:none"></div></div></div><p data-status role="status"></p><div style="display:flex;flex-wrap:wrap;gap:6px"><button data-left>−90°</button><button data-right>+90°</button><button data-zoom>Zoom +</button><button data-reset>Original</button></div><p>Déplacez le cadre ou ses quatre coins pour recadrer.</p><div style="display:flex;gap:8px"><button data-cancel>Annuler</button><button data-apply class="primary">Appliquer</button></div>';
+ const q=s=>d.querySelector(s),stage=q('[data-stage]'),frame=q('[data-crop]'),img=q('[data-image]'),apply=q('[data-apply]');
+ q('[data-scroll]').style.overflow='auto';stage.style.overflow='hidden';
+ let url=null,drag=null;
+ function paint(){const c=edit.crop;Object.assign(frame.style,{left:c.x*100+'%',top:c.y*100+'%',width:c.w*100+'%',height:c.h*100+'%'});}
+ for(const corner of ['nw','ne','sw','se']){
+  const h=document.createElement('span');h.dataset.corner=corner;h.style.cssText='position:absolute;width:24px;height:24px;background:white;border:2px solid #536b78;border-radius:4px;touch-action:none;box-sizing:border-box;'+(corner[0]==='n'?'top:0;':'bottom:0;')+(corner[1]==='w'?'left:0;':'right:0;');frame.append(h);
+ }
+ frame.onpointerdown=e=>{if(apply.disabled)return;e.preventDefault();frame.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,c:{...edit.crop},corner:e.target.dataset.corner||''};};
+ frame.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const b=stage.getBoundingClientRect(),dx=(e.clientX-drag.x)/b.width,dy=(e.clientY-drag.y)/b.height,c=drag.c,k=drag.corner,clamp=(v,l,h)=>Math.max(l,Math.min(h,v));let x=c.x,y=c.y,r=x+c.w,t=y+c.h;if(!k){x=clamp(x+dx,0,1-c.w);y=clamp(y+dy,0,1-c.h);r=x+c.w;t=y+c.h;}else{if(k.includes('w'))x=clamp(x+dx,0,r-.03);if(k.includes('e'))r=clamp(r+dx,x+.03,1);if(k.includes('n'))y=clamp(y+dy,0,t-.03);if(k.includes('s'))t=clamp(t+dy,y+.03,1);}edit={...edit,crop:{x,y,w:r-x,h:t-y}};paint();};
+ frame.onpointerup=frame.onpointercancel=()=>{drag=null;};
+ async function refresh(){const id=++revision;apply.disabled=true;q('[data-status]').textContent='Préparation…';try{const blob=await render(original,{angle:edit.angle},1600);if(closed||id!==revision)return;const next=URL.createObjectURL(blob);if(url)URL.revokeObjectURL(url);url=next;img.src=url;await img.decode();if(closed||id!==revision)return;paint();q('[data-status]').textContent='';apply.disabled=false;}catch(e){if(!closed&&id===revision)q('[data-status]').textContent=e.message;}}
+ function rotate(delta){const c=edit.crop;edit=normalize({angle:edit.angle+delta,crop:delta===90?{x:1-c.y-c.h,y:c.x,w:c.h,h:c.w}:{x:c.y,y:1-c.x-c.w,w:c.h,h:c.w}});refresh();}
+ q('[data-left]').onclick=()=>rotate(-90);q('[data-right]').onclick=()=>rotate(90);
+ q('[data-reset]').onclick=()=>{edit=normalize();zoom=1;stage.style.width='100%';q('[data-zoom]').textContent='Zoom +';refresh();};
+ q('[data-zoom]').onclick=()=>{zoom=zoom===1?1.8:1;stage.style.width=zoom*100+'%';q('[data-zoom]').textContent=zoom===1?'Zoom +':'Zoom −';};
+ return new Promise(resolve=>{let result=null;q('[data-cancel]').onclick=()=>d.close();apply.onclick=()=>{result=normalize(edit);d.close();};d.onclose=()=>{closed=true;revision++;if(url)URL.revokeObjectURL(url);d.remove();resolve(result);};document.body.append(d);d.showModal();refresh();});
+}
+root.InventoryPhotoEditor=Object.freeze({normalize,render,open});
 })(globalThis);

@@ -23,3 +23,6 @@ Commits 2d8a5f02 (bandeau V17.16, titre et paramètres), ed9038a8 (version.json 
 
 ## Lot 7–8
 Commit a8506f51 : commandes photo compactes, galerie après commandes, bouton unique pour nouvel objet, confirmation après commit réussi avec ajout suivant (pièce/catégorie/propriétaire), consultation ou retour. Correction du libellé de l'éditeur de pièce accidentellement touché au lot précédent. Vérifications statiques : champs conservés, bouton unique, ordre photo, confirmation après commit, absence de ressources embarquées détectées dans HTML. Commit e9e1a866 : workflow main, APK 17.16, Maggy seule. Compilation et tests CI à vérifier, pas de validation utilisateur.
+
+## Validation CI V17.16
+Commit testé 82f61dd4f2fe2216707d7a6714716d8069d35e61. Intégrité 51324622233, audit Chromium 51324622309, compilation et signature 51324622308 : succès. Artefact https://github.com/didoun31770-ui/inventaire-patrimoine/actions/runs/51324622308/artifacts/17657124815 (expiration 23 mars 2027). Validation téléphone et ergonomie utilisateur encore attendues. APK non inspecté indépendamment du CI.

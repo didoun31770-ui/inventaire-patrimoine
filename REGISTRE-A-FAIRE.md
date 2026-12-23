@@ -24,3 +24,4 @@
 - INV-018 | P1 | V17.18 module activé en validation ; CI, tests de bout en bout et publication contrôlée à faire. Indicateur indéterminé (pas de pourcentage).
 - INV-019 | P1 | Tests automatisés découverte release ajoutés au workflow ; résultat à vérifier.
 - INV-019 : CI découverte réussie (51328533293). INV-018 : compilation/signature réussies, recette téléphone en attente.
+- INV-020 | P1 | Bandeau actions V17.19 développé ; CI, rendu tactile et confirmation abandon à valider.

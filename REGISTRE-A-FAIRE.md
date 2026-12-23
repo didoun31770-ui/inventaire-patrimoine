@@ -3,8 +3,8 @@
 | ID | Priorité | Tâche | Statut |
 |---|---|---|---|
 | INV-001 | P1 | Comparer sources Maggy secours et Android, consolider main sans perte | Fusion réalisée ; non-régression à vérifier |
-| INV-002 | P1 | Version 17.16 visible et workflow Maggy seul | Affichage et métadonnées réalisés ; workflow à adapter |
-| INV-003 | P1 | Simplifier ajout objet, photos, localisation, confirmation | En cours : accès direct et libellés réalisés |
+| INV-002 | P1 | Version 17.16 visible et workflow Maggy seul | Affichage, métadonnées et workflow réalisés ; compilation à vérifier |
+| INV-003 | P1 | Simplifier ajout objet, photos, localisation, confirmation | Modifications réalisées ; tests à effectuer |
 | INV-004 | P1 | Préserver plans, médias binaires, exports, audio, autorisations, navigation | À vérifier |
 | INV-005 | P1 | Contrôles anti-Base64, intégrité, non-régression, signature APK | À faire |
 | INV-006 | P1 | Compilation et validation sur téléphone | À faire |

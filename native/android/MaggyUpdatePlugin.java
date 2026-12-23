@@ -52,7 +52,9 @@ public class MaggyUpdatePlugin extends Plugin {
     private File downloadVerified(String version, String expectedHash) throws Exception {
         if (!version.matches("[0-9]{1,6}\\.[0-9]{1,6}(\\.[0-9]{1,6})?")
                 || !expectedHash.matches("[a-fA-F0-9]{64}")) throw new SecurityException("Métadonnées invalides");
-        File file = File.createTempFile("maggy-update-", ".apk", getContext().getCacheDir());
+        File directory = new File(getContext().getCacheDir(), "maggy-updates");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new java.io.IOException("Cache indisponible");
+        File file = File.createTempFile("maggy-update-", ".apk", directory);
         HttpsURLConnection connection = null;
         boolean verified = false;
         try {

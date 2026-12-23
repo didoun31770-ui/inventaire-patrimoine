@@ -1,5 +1,8 @@
 name: Prepare Maggy release
 on:
+  push:
+    branches: [main]
+    paths: ['release-maggy.json']
   workflow_dispatch:
     inputs:
       run_id:
@@ -21,6 +24,15 @@ jobs:
       RUN_ID: ${{ inputs.run_id }}
       VERSION: ${{ inputs.version }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Read explicit publication request
+        if: github.event_name == 'push'
+        run: |
+          echo "RUN_ID=$(jq -er '.run_id | tostring' release-maggy.json)" >> "$GITHUB_ENV"
+          echo "VERSION=$(jq -er '.version' release-maggy.json)" >> "$GITHUB_ENV"
+          echo "PUBLISH=$(jq -er '.publish | tostring' release-maggy.json)" >> "$GITHUB_ENV"
+      - name: Install Android verification tools
+        run: sdkmanager 'build-tools;35.0.0'
       - name: Verify build and prepare draft
         shell: bash
         run: |
@@ -42,4 +54,6 @@ jobs:
           grep -F "versionName='$VERSION'" <<< "$BADGE"
           mv "$APK" release/inventaire-maggy.apk
           (cd release && sha256sum inventaire-maggy.apk > SHA256SUMS.txt)
-          gh release create "maggy-v$VERSION" release/inventaire-maggy.apk release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SHA" --draft --title "Inventaire Maggy $VERSION" --notes "APK signé. Publication après validation sur téléphone."
+          FLAGS=(--draft)
+          if [[ "${PUBLISH:-false}" == true ]]; then FLAGS=(--latest); fi
+          gh release create "maggy-v$VERSION" release/inventaire-maggy.apk release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SHA" "${FLAGS[@]}" --title "Inventaire Maggy $VERSION" --notes "APK signé. Publication après validation sur téléphone."

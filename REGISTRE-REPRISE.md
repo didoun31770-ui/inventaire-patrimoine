@@ -32,3 +32,4 @@ V17.16 installée et formulaire constaté par capture, ergonomie non définitive
 
 ## Distribution durable
 Workflow manuel maggy-release.yml créé (9ef2555e), vérifie run main réussi, signature, package, version, SHA256 et crée une Release brouillon. Non exécuté. Publication après recette utilisateur. Vérifier visibilité du dépôt et accès sans compte avant mécanisme client. Mise à jour native et contrôle certificat identique à l'application installée restent à développer.
+Dépôt public confirmé. update-check.js créé (3efd83fc), prototype non chargé : compare version, filtre releases officielles, propose téléchargement. À tester et remplacer window.open par ouverture native fiable, version dynamique, contrôle certificat et SHA256, gestion hors connexion et démarrage. Aucun téléchargement ni publication effectués.

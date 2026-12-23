@@ -52,3 +52,5 @@ INV-023 : structure plan/liste, recherche sans accents, filtre occupé, sélecti
 INV-023 : compléments commits 7e94e19e, ff5ae660 : curseur hauteur liste (15–45dvh), sélection bidirectionnelle avec chevron ouverture directe, mode agrandi interne (pas fullscreen natif), menu édition et commandes compactes. Tests visuels/tactiles et géométrie à faire ; vérifier hauteur disponible et accès édition. Prochain lot accueil INV-022.
 
 INV-022 : accueil refondu commits 1c2ff3b6, 692729f0. Ajout, inventaire, plans, PDF direct, accès settings exports, catégories deux colonnes, statistiques repliées. Export médias dédié à raccorder lors INV-025 ; vérifier navigation active, rendu, pictogrammes et statistiques. Pas de recette. Prochain lot INV-024 inventaire.
+
+INV-024 : première refonte inventaire commits 034692de, 3d435501. Recherche permanente, bandeau sticky, cartes compactes, valeurs masquées, mosaïque 4:3, tri localStorage ; filtres/favoris/sélection existants conservés. Vérifier hauteur header, navigation, préférence mosaïque existante, option affichage valeurs et appui long encore à traiter. Tests non effectués. Prochain lot documents INV-025.

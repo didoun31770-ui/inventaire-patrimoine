@@ -98,6 +98,44 @@ public class MaggyUpdatePlugin extends Plugin {
         }
     }
 
+    private final java.util.concurrent.atomic.AtomicBoolean updating = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        String version = call.getString("version", "");
+        String hash = call.getString("sha256", "");
+        if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+            try {
+                getActivity().startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getContext().getPackageName())));
+                JSObject result = new JSObject();
+                result.put("permissionRequired", true);
+                call.resolve(result);
+            } catch (Exception e) { call.reject("Autorisation Android indisponible"); }
+            return;
+        }
+        if (!updating.compareAndSet(false, true)) { call.reject("Téléchargement déjà en cours"); return; }
+        new Thread(() -> {
+            try {
+                File apk = downloadVerified(version, hash);
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        Uri uri = androidx.core.content.FileProvider.getUriForFile(getContext(),
+                                getContext().getPackageName() + ".fileprovider", apk);
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        getActivity().startActivity(intent);
+                        JSObject result = new JSObject();
+                        result.put("installerOpened", true);
+                        call.resolve(result);
+                    } catch (Exception e) { apk.delete(); call.reject("Installation Android indisponible"); }
+                    finally { updating.set(false); }
+                });
+            } catch (Exception e) { updating.set(false); call.reject("Téléchargement ou vérification impossible"); }
+        }, "maggy-update").start();
+    }
+
     @PluginMethod
     public void openDownload(PluginCall call) {
         String version = call.getString("version", "");

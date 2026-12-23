@@ -14,3 +14,5 @@
 
 - INV-010 | P1 | V17.17 : simplification visuelle du formulaire | Code réalisé, recette à faire.
 - INV-011 | P1 | Mise à jour intégrée : manifeste de version, téléchargement APK signé, vérification, confirmation Android, conservation des données | À faire.
+
+- INV-012 | P1 | Distribution durable APK : workflow Release brouillon créé ; exécution, visibilité et accès à vérifier. Ne pas publier avant recette.

@@ -1,7 +1,7 @@
 {
   "application": "Inventaire Maggy",
-  "version": "1.67.17",
+  "version": "1.67.18",
   "entry": "index.html",
   "channel": "validation",
-  "apkVersion": "17.17"
+  "apkVersion": "17.18"
 }

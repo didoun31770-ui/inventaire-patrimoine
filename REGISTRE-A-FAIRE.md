@@ -11,3 +11,6 @@
 | INV-007 | P2 | Étudier mise à jour distante sécurisée hors ligne | À faire |
 | INV-008 | P3 | Moteur générique, autres profils, création de plans et pièces | Reporté sur décision utilisateur |
 | INV-009 | P2 | Actualiser Wiki et registres | En cours |
+
+- INV-010 | P1 | V17.17 : simplification visuelle du formulaire | Code réalisé, recette à faire.
+- INV-011 | P1 | Mise à jour intégrée : manifeste de version, téléchargement APK signé, vérification, confirmation Android, conservation des données | À faire.

@@ -5,6 +5,7 @@ public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle savedInstanceState){
         registerPlugin(InventoryStoragePlugin.class);
         registerPlugin(RearCameraPlugin.class);
+        registerPlugin(MaggyUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
     @Override public void onBackPressed(){

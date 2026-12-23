@@ -16,3 +16,4 @@
 - INV-011 | P1 | Mise à jour intégrée : manifeste de version, téléchargement APK signé, vérification, confirmation Android, conservation des données | À faire.
 
 - INV-012 | P1 | Distribution durable APK : workflow Release brouillon créé ; exécution, visibilité et accès à vérifier. Ne pas publier avant recette.
+- INV-013 | P1 | Détection release : prototype JS créé, non activé ; tests, version dynamique, ouverture native et contrôle signature à réaliser.

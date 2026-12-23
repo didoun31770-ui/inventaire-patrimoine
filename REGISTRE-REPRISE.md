@@ -29,3 +29,6 @@ Commit testé 82f61dd4f2fe2216707d7a6714716d8069d35e61. Intégrité 51324622233,
 
 ## V17.17 — retour utilisateur
 V17.16 installée et formulaire constaté par capture, ergonomie non définitivement validée. V17.17 : CSS séparé quick-add-1717.css, simplification visuelle et libellés, commits b2b1d431 et b90fd583. Compilation et recette à vérifier. Point de retour V17.16 : 82f61dd4. Mise à jour intégrée APK à développer séparément.
+
+## Distribution durable
+Workflow manuel maggy-release.yml créé (9ef2555e), vérifie run main réussi, signature, package, version, SHA256 et crée une Release brouillon. Non exécuté. Publication après recette utilisateur. Vérifier visibilité du dépôt et accès sans compte avant mécanisme client. Mise à jour native et contrôle certificat identique à l'application installée restent à développer.

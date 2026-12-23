@@ -2,7 +2,7 @@ name: Android APK test
 on:
   workflow_dispatch:
   push:
-    branches: [dev-apk-android]
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -73,7 +73,7 @@ jobs:
           p = Path("android/app/build.gradle")
           s, n = re.subn(r'(?m)^(\s*versionCode\s+)\d+', lambda m: m[1] + str(1000 + int(os.environ["GITHUB_RUN_NUMBER"])), p.read_text())
           assert n == 1, "Expected exactly one versionCode"
-          s, n = re.subn(r'(?m)^(\s*versionName\s+)["\x27][^"\x27]+["\x27]', lambda m: m[1] + '"17.15"', s)
+          s, n = re.subn(r'(?m)^(\s*versionName\s+)["\x27][^"\x27]+["\x27]', lambda m: m[1] + '"17.16"', s)
           assert n == 1, "Expected exactly one versionName"
           p.write_text(s)
           PY

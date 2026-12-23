@@ -27,6 +27,8 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - run: python3 scripts/check_resources.py
       - run: npm install
+      - name: Test Maggy update discovery
+        run: node scripts/test_maggy_update.cjs
       - name: Test compact inventory A+
         run: node scripts/test_inventory_1714.cjs
       - name: Test photographic inventory and object form

@@ -1,6 +1,6 @@
 (()=> {
 'use strict';
-const current='17.17';
+const native=()=>window.Capacitor?.Plugins?.MaggyUpdate;
 const repo='didoun31770-ui/inventaire-patrimoine';
 const api='https://api.github.com/repos/'+repo+'/releases/latest';
 const parse=v=>/^\d+\.\d+(?:\.\d+)?$/.test(v)?v.split('.').map(Number):null;
@@ -10,6 +10,7 @@ async function check(manual=false){
  if(busy||!window.Capacitor?.isNativePlatform?.())return;
  busy=true;
  try{
+  const current=(await native().installedVersion()).version;
   const res=await fetch(api,{cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(res.status===404){if(manual)alert('Aucune mise à jour publiée.');return}
   if(!res.ok)throw Error('HTTP '+res.status);
@@ -20,7 +21,7 @@ async function check(manual=false){
   const d=document.createElement('dialog');
   d.innerHTML='<h2>Mise à jour disponible</h2><p></p><button type="button" class="primary" data-download>Télécharger la mise à jour</button><button type="button" data-later>Plus tard</button>';
   d.querySelector('p').textContent='Version '+version+' disponible. Android vous demandera de confirmer son installation.';
-  d.querySelector('[data-download]').onclick=()=>{d.close();window.open(expected,'_system')};
+  d.querySelector('[data-download]').onclick=async()=>{try{await native().openDownload({version});d.close()}catch(e){alert('Téléchargement indisponible. Réessayez.')}};
   d.querySelector('[data-later]').onclick=()=>d.close();
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();
  }catch(e){if(manual)alert('Vérification indisponible. Réessayez avec une connexion Internet.')}

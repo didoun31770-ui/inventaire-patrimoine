@@ -22,3 +22,4 @@
 - INV-016 | P1 | Téléchargement privé HTTPS et SHA256 : méthode créée ; raccordement, tests et installation à faire.
 - INV-017 | P1 | Installateur Android raccordé côté natif ; compilation, FileProvider, activation JS et recette à faire.
 - INV-018 | P1 | V17.18 module activé en validation ; CI, tests de bout en bout et publication contrôlée à faire. Indicateur indéterminé (pas de pourcentage).
+- INV-019 | P1 | Tests automatisés découverte release ajoutés au workflow ; résultat à vérifier.

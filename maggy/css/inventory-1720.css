@@ -1,3 +1,23 @@
 .inv-fixed1720{position:sticky;top:var(--header-height,70px);z-index:5;background:var(--paper65,#f7f4ed);padding-bottom:5px}
 .inv-fixed1720 #search1712{display:flex!important;gap:6px;margin:6px 0}.inv-fixed1720 #search1712 input{flex:1;min-width:0}.inv-fixed1720 .invLine1712{gap:4px}.inv-fixed1720 .invLine1712 button{min-width:0;flex:1}
 #results .item22{min-height:76px;padding:6px;gap:8px;margin:5px 0}#results .item22 .thumb22,#results .item22 .empty22{width:64px;height:64px;flex:0 0 64px}#results .item22 .desc22{display:none}#results .prices1714[hidden]{display:none!important}#results .rowtools47{flex-direction:row;gap:0}#results .rowtools47 button{background:transparent;border:0;min-width:36px;padding:4px}#results .mosaic48 .image48{aspect-ratio:4/3}
+
+/* V17.26 : uniquement inventaire */
+.inv-fixed1720{padding:0 0 4px;gap:4px}
+.inv-fixed1720 .invTitle1712{margin:0 0 5px;gap:5px}
+.inv-fixed1720 .invTitle1712 h1{font-size:27px;line-height:1.15;margin:0}
+.inv-fixed1720 .invTitle1712>button{min-height:40px;padding:5px 8px}
+.inv-fixed1720 .tabs26{margin:4px 0;gap:4px}
+.inv-fixed1720 .tabs26 button{min-height:38px;padding:6px;font-size:14px}
+.inv-fixed1720 #search1712{margin:5px 0}
+.inv-fixed1720 #search1712 input,.inv-fixed1720 #search1712 button{min-height:40px;padding:6px 9px;font-size:14px}
+.inv-fixed1720 .invLine1712{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+.inv-fixed1720 .invLine1712 button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:5px 3px;font-size:13px;width:100%;color:var(--ink65)}
+.inv-fixed1720 .invLine1712 svg{width:20px;height:20px}
+.invView1726{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0}
+.invView1726 #count1712{display:block!important;font-size:13px;color:var(--ink65);white-space:nowrap}
+.invView1726 #view1714{display:flex;gap:2px;background:#e8e5de;border-radius:8px;padding:2px}
+.invView1726 #view1714 button{display:flex;align-items:center;gap:4px;min-height:36px;padding:4px 7px;font-size:12px;border:0;background:transparent}
+.invView1726 #view1714 button[aria-pressed=true]{background:var(--accent65);color:var(--on65)}
+.invView1726 #view1714 svg{width:16px;height:16px}
+#results>.count22[hidden]{display:none!important}

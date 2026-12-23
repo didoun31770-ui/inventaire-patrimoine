@@ -1,0 +1,11 @@
+#obj.quick43 .object-body{padding:12px 14px!important}
+#obj.quick43 .photoManage1715,#obj.quick43 .pat1713{border:0!important;background:transparent!important;padding:0!important;margin:8px 0!important;box-shadow:none!important}
+#obj.quick43 .photoManage1715>summary,#obj.quick43 .pat1713:has([data-summary1713="identity"])>summary{display:none!important}
+#obj.quick43 .photoManage1715 .photoactions23{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
+#obj.quick43 .photoManage1715 .photoactions23 label.photoaction23:first-child{min-height:76px!important;flex-direction:column!important;background:#536b78;color:white;font-size:16px}
+#obj.quick43 .photoManage1715 .photoactions23 label.photoaction23:nth-child(2){background:transparent!important;border:0!important;min-height:44px!important;color:#536b78}
+#obj.quick43 .owner1713>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+#obj.quick43 .owner1713>summary small{display:inline!important;margin:0!important;flex:1}
+#obj.quick43 .owner1713>summary::after{content:"Modifier";font-size:13px;text-decoration:underline}
+#obj.quick43 .expand43{border:0;background:transparent;color:#536b78;margin:6px 0;min-height:44px}
+#obj.quick43 .object-body>label,#obj.quick43 .pat1713>label{margin:8px 0}

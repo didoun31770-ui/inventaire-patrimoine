@@ -20,3 +20,4 @@
 - INV-014 | P1 | Pont natif version et ouverture navigateur créé ; compilation et tests à vérifier. Installation interne et contrôle certificat restent à faire.
 - INV-015 | P1 | Vérification native APK candidate : méthode créée, non raccordée ; tests et téléchargement privé à faire.
 - INV-016 | P1 | Téléchargement privé HTTPS et SHA256 : méthode créée ; raccordement, tests et installation à faire.
+- INV-017 | P1 | Installateur Android raccordé côté natif ; compilation, FileProvider, activation JS et recette à faire.

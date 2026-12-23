@@ -1,0 +1,45 @@
+name: Prepare Maggy release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Android APK test run ID
+        required: true
+        type: string
+      version:
+        description: Android version (e.g. 17.17)
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Verify build and prepare draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          RUN=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,headBranch,headSha,workflowName)
+          test "$(jq -r .conclusion <<< "$RUN")" = success
+          test "$(jq -r .headBranch <<< "$RUN")" = main
+          test "$(jq -r .workflowName <<< "$RUN")" = "Android APK test"
+          SHA=$(jq -r .headSha <<< "$RUN")
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n inventaire-maggy-debug -D release
+          APK=release/app-debug.apk
+          test -s "$APK"
+          TOOLS="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          BADGE=$("$TOOLS/aapt" dump badging "$APK")
+          grep -F "name='fr.savignac.inventaire.maggy'" <<< "$BADGE"
+          grep -F "versionName='$VERSION'" <<< "$BADGE"
+          mv "$APK" release/inventaire-maggy.apk
+          (cd release && sha256sum inventaire-maggy.apk > SHA256SUMS.txt)
+          gh release create "maggy-v$VERSION" release/inventaire-maggy.apk release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SHA" --draft --title "Inventaire Maggy $VERSION" --notes "APK signé. Publication après validation sur téléphone."

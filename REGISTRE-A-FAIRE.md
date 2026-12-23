@@ -1,0 +1,13 @@
+# Registre des tâches — Inventaire Maggy
+
+| ID | Priorité | Tâche | Statut |
+|---|---|---|---|
+| INV-001 | P1 | Comparer sources Maggy secours et Android, consolider main sans perte | À faire |
+| INV-002 | P1 | Version 17.16 visible et workflow Maggy seul | À faire |
+| INV-003 | P1 | Simplifier ajout objet, photos, localisation, confirmation | À faire |
+| INV-004 | P1 | Préserver plans, médias binaires, exports, audio, autorisations, navigation | À vérifier |
+| INV-005 | P1 | Contrôles anti-Base64, intégrité, non-régression, signature APK | À faire |
+| INV-006 | P1 | Compilation et validation sur téléphone | À faire |
+| INV-007 | P2 | Étudier mise à jour distante sécurisée hors ligne | À faire |
+| INV-008 | P3 | Moteur générique, autres profils, création de plans et pièces | Reporté sur décision utilisateur |
+| INV-009 | P2 | Actualiser Wiki et registres | En cours |

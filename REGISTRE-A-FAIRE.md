@@ -27,3 +27,4 @@
 - INV-020 | P1 | Bandeau actions V17.19 développé ; CI, rendu tactile et confirmation abandon à valider.
 - INV-021 | P1 | Automatisation publication par manifeste explicite réalisée ; première exécution V17.19 à vérifier.
 - INV-021 : bloqué HTTP 403 création release (51349670498). Vérifier droits Actions ; ne pas contourner les restrictions.
+- INV-021 | Reporté sur décision utilisateur : publication automatique bloquée HTTP 403 malgré droits Contents: write. Revenir aux APK signés manuels. Conserver développements ; prévoir désactivation du contrôle automatique et reprise éventuelle ultérieure.

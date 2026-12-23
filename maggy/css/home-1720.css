@@ -1,1 +1,19 @@
-.home-actions1720{display:grid;gap:10px}.home-actions1720 button{text-align:left;min-height:64px}.home-actions1720 strong,.home-actions1720 small{display:block}.home-actions1720 strong{font-size:18px}.home-actions1720 small{margin-top:4px;font-size:13px}.home-add1720{width:100%;padding:16px!important}.home-links1720{gap:8px}.home-docs1720{margin:0;padding:12px}.home-docs1720 h2{margin:0 0 8px}.home-docs1720 button{width:100%;margin:4px 0}.summary26{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.summary26 .cathead35{grid-column:1/-1}.summary26>button{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:5px;min-width:0;margin:0!important;width:100%;text-align:left}.summary26>button span{overflow-wrap:anywhere}.summary26>button b{display:none}.summary26>button svg{width:28px;height:28px}
+/* Accueil consolidé V17.25 */
+main>.home-title36{font-size:clamp(25px,6.8vw,32px);line-height:1.15;margin:0 0 12px}
+.home-actions1720{display:grid;gap:8px}
+.home-actions1720 strong,.home-actions1720 small{display:block;line-height:1.25}
+.home-actions1720 strong{font-size:16px}.home-actions1720 small{font-size:12px;margin:2px 0 0}
+.home-actions1720 .home-add1720,.home-docs1720>button{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:10px;text-align:left;width:100%;padding:10px!important;min-height:54px}
+.home-actions1720 .home-add1720 svg,.home-docs1720>button svg{grid-row:span 2;width:26px;height:26px}
+.home-actions1720 .home-add1720 svg{color:inherit}
+.home-links1720{gap:8px}.home-actions1720 .home-links1720>button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 4px;min-height:80px;gap:3px}
+.home-links1720 svg{width:24px;height:24px}
+.home-actions1720 .home-docs1720{margin:0;padding:9px}
+.home-docs1720 h2,.summary26 .cathead35 h2{font-size:19px;line-height:1.2;margin:0}
+.home-docs1720>button{margin:5px 0 0}
+main>.summary26{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;margin:10px 0}
+.summary26 .cathead35{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:0 0 4px;gap:6px}
+.summary26 .cathead35 button{min-height:40px;padding:6px 10px;font-size:13px}
+main>.summary26>button{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;gap:3px;min-width:0;width:100%;min-height:84px;margin:0!important;padding:6px 3px;text-align:center!important;font-size:12px;line-height:1.2}
+.summary26>button span{overflow-wrap:anywhere}.summary26>button small{font-size:12px;margin:0}.summary26>button svg{width:26px;height:26px;flex:none}
+.homeHidden1725{grid-column:1/-1;font-size:12px;margin:4px 0;color:inherit}.homeHidden1725 button{font-size:12px;min-height:36px;padding:4px 8px}

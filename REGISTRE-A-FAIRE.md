@@ -62,3 +62,5 @@ INV-031 P1 — V17.23 : validation utilisateur de la finition ergonomique géné
 INV-031 lot 1 : commit 3d8cb087 : visibleCats1723 filtre activeCats26 selon préférence locale, accueil et mosaïque, suppression valeur/tiret mosaïque, pluriels, scroll initial plans remis à zéro. Syntaxe JS OK. Vérifier rendu plan et persistance préférence ; autres révisions et CI finale restantes.
 
 INV-031 lot 2 : 7aa9909c, 6c203d1b, 8735c436. Tri groupé six options, pictogrammes SVG externes, filtres titres et pied sticky, gestion catégories pictogrammes et yeux en complément des cases existantes, CSS plans. Syntaxe JS OK. Restent segmentation étage et regroupement avancé, contrôle visibilité après échec commit, filtres visibilité gestion catégories, recette visuelle et CI ; accueil/documents/aide/paramètres à traiter.
+
+INV-031 lot 3 : 97fc91f0, cc1ae80a, 6194c60c : pictogrammes externes accueil/documents, CSS compact, mosaïque accueil 3 colonnes, date sauvegarde raccourcie, suppression double version dans paragraphe paramètres. Syntaxe JS OK. Rendu réel, aide/paramètres, finitions filtres et catégories, tests et versionnage final restent à réaliser.

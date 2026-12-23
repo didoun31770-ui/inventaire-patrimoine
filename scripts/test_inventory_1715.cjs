@@ -27,6 +27,6 @@ assert.match(select.innerHTML,/Entrée/);assert.doesNotMatch(select.innerHTML,/C
 assert.equal(ctx.roomLevel1724(''),'RDC');
 storage.set('maggy-room-level1724','R+2');assert.equal(ctx.roomLevel1724(''),'R+2');assert.equal(ctx.roomLevel1724('b'),'R+1');
 assert.ok(form.includes('new FormData(obj)'));assert.ok(form.includes('if(await commit())'));assert.ok(s.includes('controls.forEach((b,i)=>b.disabled=disabledBefore[i])'));
-assert.ok(s.includes('const old=item.favorite47,target=draft'));assert.ok(s.includes('if(draft!==target||!f.isConnected)return'));
-assert.ok(s.includes('Consulter le justificatif'));assert.ok(s.includes('Écouter : '));assert.ok(s.includes('bar.parentElement.hidden=!selectMode50'));
+assert.ok(s.includes('unifiedObject1728(f)'));assert.ok(s.includes('snapshot55()===baseline55'));assert.ok(s.includes('identity.open=true'));
+assert.ok(form.includes('onclick="viewInvoice()"'));assert.ok(form.includes('id="voiceList62"'));assert.ok(!s.includes("f.classList.add('consult1715')"));assert.ok(s.includes('bar.parentElement.hidden=!selectMode50'));
 console.log('17.15: mosaic rendering, form field preservation and consultation wiring OK');

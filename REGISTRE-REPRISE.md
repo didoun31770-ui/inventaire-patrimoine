@@ -90,3 +90,5 @@ INV-031 qualification V17.23 : source 63fcd029 ; Resource integrity 51401536575,
 INV-032 P1 — V17.24 : retour utilisateur V17.23, liste pièces native trop longue. Proposition étage puis pièce validée. Commit 55839d7e : roomPicker1724, roomOptions1724, changeRoomLevel1724, conservation name=room et identifiants, tri français, mémoire étage, présélection pièce existante. Syntaxe JS OK. Tests création/modification, ajout depuis plan, changement étage et sauvegarde à réaliser. Version non livrée.
 
 INV-033 P2 V17.24 : fond blanc splash signalé. Script configure_android.py harmonise thème de lancement Android avec background_color du manifeste #F5ECD8. Logo inchangé. Compilation et vérification visuelle démarrage à froid requises ; correspondance pixel du logo non mesurée.
+
+INV-034 V17.24 : refonte fiche approuvée, commits 6b108847 et 8fc4a942. Trois étapes, catégorie avant localisation, propriétaire encadré, complément dépliable, confirmation retour accueil, continuité saisie. Syntaxe JS OK. INV-032/033/034 à qualifier ensemble, tests CI et téléphone requis. V17.23 secours.

@@ -1,0 +1,103 @@
+name: Android APK test
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev-apk-android]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+      - run: python3 scripts/check_resources.py
+      - run: npm install
+      - name: Test compact inventory A+
+        run: node scripts/test_inventory_1714.cjs
+      - name: Test photographic inventory and object form
+        run: node scripts/test_inventory_1715.cjs
+      - name: Test photo editor geometry
+        run: node scripts/test_photo_editor.cjs
+      - name: Test native archive coordinator
+        run: node scripts/test_native_archive.cjs
+      - name: Test archive restoration and integrity
+        run: node scripts/test_archive_restore.cjs
+      - name: Test offline PDF assembly
+        run: node scripts/test_pdf_patrimoine.cjs
+      - name: Package offline PDF library
+        run: |
+          mkdir -p maggy/vendor/pdf-lib
+          cp node_modules/pdf-lib/dist/pdf-lib.min.js maggy/vendor/pdf-lib/
+          cp node_modules/pdf-lib/LICENSE.md maggy/vendor/pdf-lib/
+          test -s maggy/vendor/pdf-lib/pdf-lib.min.js
+          mkdir -p maggy/vendor/pdfjs
+          cp node_modules/pdfjs-dist/legacy/build/pdf.mjs node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs maggy/vendor/pdfjs/
+          cp -r node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts maggy/vendor/pdfjs/
+          cp node_modules/pdfjs-dist/LICENSE maggy/vendor/pdfjs/
+      - run: npx cap add android
+      - name: Install native storage bridge
+        run: cp native/android/*.java android/app/src/main/java/fr/savignac/inventaire/maggy/
+      - run: npx cap sync android
+      - name: Configure CameraX and Android window insets
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+          dependencies {
+              implementation 'androidx.camera:camera-camera2:1.4.2'
+              implementation 'androidx.camera:camera-lifecycle:1.4.2'
+              implementation 'androidx.camera:camera-view:1.4.2'
+          }
+          EOF
+          python3 scripts/configure_android.py
+      - name: Install approved Android launcher icons
+        run: python3 scripts/install_android_icons.py
+      - name: Set increasing Android version code
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s, n = re.subn(r'(?m)^(\s*versionCode\s+)\d+', lambda m: m[1] + str(1000 + int(os.environ["GITHUB_RUN_NUMBER"])), p.read_text())
+          assert n == 1, "Expected exactly one versionCode"
+          s, n = re.subn(r'(?m)^(\s*versionName\s+)["\x27][^"\x27]+["\x27]', lambda m: m[1] + '"17.15"', s)
+          assert n == 1, "Expected exactly one versionName"
+          p.write_text(s)
+          PY
+      - run: cd android && ./gradlew assembleDebug
+      - name: Sign APK with permanent key and verify
+        env:
+          KEYSTORE_DATA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_DATA" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          umask 077
+          KEYSTORE="$(mktemp)"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_DATA" | base64 --decode > "$KEYSTORE"
+          TOOLS="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/35.0.0"
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "${APK%.apk}-signed.apk" "$APK"
+          "$TOOLS/apksigner" verify --verbose --print-certs "${APK%.apk}-signed.apk"
+          mv "${APK%.apk}-signed.apk" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-maggy-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

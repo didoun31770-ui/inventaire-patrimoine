@@ -1,0 +1,16 @@
+# Registre de reprise — Inventaire Maggy
+
+## 23 décembre 2026
+Décision utilisateur : recentrer sur Maggy, plans existants du château de Savignac-Mona, usage simple. V17.16 cible, main seule branche active à terme. Ne pas supprimer les branches historiques. APK installé déclaré 17.15 (objets de test). Les workflows dev-apk-android, maggy-secours et dev-inventaire-generique portent tous 17.15 ; compilation exacte non identifiée.
+
+## Références historiques
+- dev-apk-android : 5a1fdf4088ad401cea7153d4a1cd892e183ef733
+- maggy-secours : 772cea4cd87895aacf04d06b9cb1f8aa93e0c994
+- dev-inventaire-generique : 3c09aa51a8c43bdf6cdac4f1537ec479f06a6727
+- main avant consolidation : 0bc3e727274e6818a614c1b31c370232d805360c
+
+## État
+Décisions validées ; consolidation, refonte, compilation et tests non réalisés. Configuration Capacitor webDir maggy. Ne pas présumer de mise à jour distante. Wiki consulté, pas de fiche V17.15 retrouvée.
+
+## Prompt de reprise
+Reprendre Inventaire Maggy V17.16 dans didoun31770-ui/inventaire-patrimoine. Lire les deux registres et vérifier GitHub. Consolider main depuis les sources Maggy récentes sans perdre les acquis, conserver les plans et ressources séparées, archiver les profils génériques, simplifier ajout/photo/localisation/enregistrement, afficher version, compiler Maggy seule, vérifier signature, anti-Base64, intégrité et non-régression. Travailler par petits lots en mode instantané. Distinguer tests et validation utilisateur.

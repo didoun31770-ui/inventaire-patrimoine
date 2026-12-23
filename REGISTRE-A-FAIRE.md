@@ -25,3 +25,4 @@
 - INV-019 | P1 | Tests automatisés découverte release ajoutés au workflow ; résultat à vérifier.
 - INV-019 : CI découverte réussie (51328533293). INV-018 : compilation/signature réussies, recette téléphone en attente.
 - INV-020 | P1 | Bandeau actions V17.19 développé ; CI, rendu tactile et confirmation abandon à valider.
+- INV-021 | P1 | Automatisation publication par manifeste explicite réalisée ; première exécution V17.19 à vérifier.

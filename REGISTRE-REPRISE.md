@@ -20,3 +20,6 @@ Fusion PR #1 réussie, commit 37b155f6e9e7d422289b496a5bdaea90f08f1836. Socle re
 
 ## Lots 5–6
 Commits 2d8a5f02 (bandeau V17.16, titre et paramètres), ed9038a8 (version.json interface 1.67.16, APK cible 17.16), 2745fe12 (accès direct formulaire rapide, libellés, propriété repliée). Contrôle statique anti-images embarquées sur HTML modifié réussi. Workflow encore 17.15 et déclenchement dev-apk-android ; à adapter après refonte. Aucun APK compilé ni test fonctionnel exécuté. Restent photos, bouton unique et confirmation, vérification des acquis.
+
+## Lot 7–8
+Commit a8506f51 : commandes photo compactes, galerie après commandes, bouton unique pour nouvel objet, confirmation après commit réussi avec ajout suivant (pièce/catégorie/propriétaire), consultation ou retour. Correction du libellé de l'éditeur de pièce accidentellement touché au lot précédent. Vérifications statiques : champs conservés, bouton unique, ordre photo, confirmation après commit, absence de ressources embarquées détectées dans HTML. Commit e9e1a866 : workflow main, APK 17.16, Maggy seule. Compilation et tests CI à vérifier, pas de validation utilisateur.

@@ -14,3 +14,6 @@ Décisions validées ; consolidation, refonte, compilation et tests non réalis�
 
 ## Prompt de reprise
 Reprendre Inventaire Maggy V17.16 dans didoun31770-ui/inventaire-patrimoine. Lire les deux registres et vérifier GitHub. Consolider main depuis les sources Maggy récentes sans perdre les acquis, conserver les plans et ressources séparées, archiver les profils génériques, simplifier ajout/photo/localisation/enregistrement, afficher version, compiler Maggy seule, vérifier signature, anti-Base64, intégrité et non-régression. Travailler par petits lots en mode instantané. Distinguer tests et validation utilisateur.
+
+## Consolidation du 23 décembre
+Fusion PR #1 réussie, commit 37b155f6e9e7d422289b496a5bdaea90f08f1836. Socle retenu dev-apk-android (188 commits), maggy-secours ancêtre de 15 commits ; générique 78 commits ultérieurs reportés. main contient désormais le socle Android. Tests et compilation V17.16 non réalisés.

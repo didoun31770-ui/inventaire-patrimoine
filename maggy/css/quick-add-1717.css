@@ -9,3 +9,8 @@
 #obj.quick43 .owner1713>summary::after{content:"Modifier";font-size:13px;text-decoration:underline}
 #obj.quick43 .expand43{border:0;background:transparent;color:#536b78;margin:6px 0;min-height:44px}
 #obj.quick43 .object-body>label,#obj.quick43 .pat1713>label{margin:8px 0}
+
+#obj .object-actions.new-actions1719{display:grid!important;grid-template-columns:1fr 2fr;gap:8px;padding:10px 12px!important}
+#obj .new-actions1719>button{min-height:64px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px!important;line-height:1.2}
+#obj .new-actions1719>button span{font-size:23px;line-height:1}
+#obj .new-actions1719>.cancel1719{background:var(--card,#fff);color:#536b78;border:1px solid #536b78}

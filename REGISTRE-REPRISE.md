@@ -17,3 +17,6 @@ Reprendre Inventaire Maggy V17.16 dans didoun31770-ui/inventaire-patrimoine. Lir
 
 ## Consolidation du 23 décembre
 Fusion PR #1 réussie, commit 37b155f6e9e7d422289b496a5bdaea90f08f1836. Socle retenu dev-apk-android (188 commits), maggy-secours ancêtre de 15 commits ; générique 78 commits ultérieurs reportés. main contient désormais le socle Android. Tests et compilation V17.16 non réalisés.
+
+## Lots 5–6
+Commits 2d8a5f02 (bandeau V17.16, titre et paramètres), ed9038a8 (version.json interface 1.67.16, APK cible 17.16), 2745fe12 (accès direct formulaire rapide, libellés, propriété repliée). Contrôle statique anti-images embarquées sur HTML modifié réussi. Workflow encore 17.15 et déclenchement dev-apk-android ; à adapter après refonte. Aucun APK compilé ni test fonctionnel exécuté. Restent photos, bouton unique et confirmation, vérification des acquis.

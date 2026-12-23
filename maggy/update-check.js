@@ -25,9 +25,10 @@ async function check(manual=false){
   d.querySelector('p').textContent='Version '+version+' disponible. Android vous demandera de confirmer son installation.';
   const download=d.querySelector('[data-download]'),later=d.querySelector('[data-later]'),status=d.querySelector('p');
   download.onclick=async()=>{download.disabled=true;later.disabled=true;d.oncancel=e=>e.preventDefault();status.textContent='Téléchargement et vérification en cours…';
+    const progress=document.createElement('progress');progress.setAttribute('aria-label','Téléchargement en cours');status.after(progress);
     try{const result=await native().installUpdate({version,sha256});if(result.permissionRequired){status.textContent='Autorisez cette source dans Android, revenez ici puis appuyez à nouveau sur Télécharger.'}else if(result.installerOpened){d.close()}else{throw Error('Installation indisponible')}}
     catch(e){status.textContent='La mise à jour n’a pas pu être vérifiée ou installée. Réessayez plus tard.'}
-    finally{download.disabled=false;later.disabled=false;d.oncancel=null}
+    finally{progress.remove();download.disabled=false;later.disabled=false;d.oncancel=null}
   };
   d.querySelector('[data-later]').onclick=()=>d.close();
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();
@@ -38,4 +39,6 @@ window.maggyCheckUpdate=check;
 const settings=document.getElementById('themeDialog65');
 const group=[...settings?.querySelectorAll('details')||[]].find(d=>d.querySelector('summary')?.textContent==='Assistance et informations');
 if(group){const b=document.createElement('button');b.type='button';b.className='themeChoice65';b.textContent='Rechercher une mise à jour';b.onclick=()=>{settings.close();check(true)};group.append(b)}
+// Automatic check waits until the application is idle; offline failures are silent.
+setTimeout(()=>{if(!document.querySelector('dialog[open]'))check(false)},8000);
 })();

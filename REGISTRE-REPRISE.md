@@ -92,3 +92,5 @@ INV-032 P1 — V17.24 : retour utilisateur V17.23, liste pièces native trop lon
 INV-033 P2 V17.24 : fond blanc splash signalé. Script configure_android.py harmonise thème de lancement Android avec background_color du manifeste #F5ECD8. Logo inchangé. Compilation et vérification visuelle démarrage à froid requises ; correspondance pixel du logo non mesurée.
 
 INV-034 V17.24 : refonte fiche approuvée, commits 6b108847 et 8fc4a942. Trois étapes, catégorie avant localisation, propriétaire encadré, complément dépliable, confirmation retour accueil, continuité saisie. Syntaxe JS OK. INV-032/033/034 à qualifier ensemble, tests CI et téléphone requis. V17.23 secours.
+
+INV-034 qualification : Android run 51404540086 échec assertion room dans test_inventory_1715.cjs ; audit et ressources OK. Correctif 2f4b50a7 conserve assertion champ room via helper et ajoute tests VM filtrage, tri, présélection, mémoire, changement étage. CI à confirmer. INV-035 P2 à examiner : npm install signale 3 vulnérabilités (1 high, 2 critical), ne pas appliquer audit fix --force sans analyse.

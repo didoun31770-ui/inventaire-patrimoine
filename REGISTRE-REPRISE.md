@@ -26,3 +26,6 @@ Commit a8506f51 : commandes photo compactes, galerie après commandes, bouton un
 
 ## Validation CI V17.16
 Commit testé 82f61dd4f2fe2216707d7a6714716d8069d35e61. Intégrité 51324622233, audit Chromium 51324622309, compilation et signature 51324622308 : succès. Artefact https://github.com/didoun31770-ui/inventaire-patrimoine/actions/runs/51324622308/artifacts/17657124815 (expiration 23 mars 2027). Validation téléphone et ergonomie utilisateur encore attendues. APK non inspecté indépendamment du CI.
+
+## V17.17 — retour utilisateur
+V17.16 installée et formulaire constaté par capture, ergonomie non définitivement validée. V17.17 : CSS séparé quick-add-1717.css, simplification visuelle et libellés, commits b2b1d431 et b90fd583. Compilation et recette à vérifier. Point de retour V17.16 : 82f61dd4. Mise à jour intégrée APK à développer séparément.

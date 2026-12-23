@@ -6,6 +6,11 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import java.io.File;
 import java.util.Arrays;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
+import java.io.InputStream;
+import java.io.FileOutputStream;
+import java.security.MessageDigest;
 import android.net.Uri;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -42,6 +47,55 @@ public class MaggyUpdatePlugin extends Plugin {
                 ? candidate.signingInfo.getApkContentsSigners() : candidate.signatures;
         if (oldSignatures == null || newSignatures == null || oldSignatures.length == 0
                 || !Arrays.equals(oldSignatures, newSignatures)) throw new SecurityException("Signature différente");
+    }
+
+    private File downloadVerified(String version, String expectedHash) throws Exception {
+        if (!version.matches("[0-9]{1,6}\\.[0-9]{1,6}(\\.[0-9]{1,6})?")
+                || !expectedHash.matches("[a-fA-F0-9]{64}")) throw new SecurityException("Métadonnées invalides");
+        File file = File.createTempFile("maggy-update-", ".apk", getContext().getCacheDir());
+        HttpsURLConnection connection = null;
+        boolean verified = false;
+        try {
+            URL url = new URL("https://github.com/didoun31770-ui/inventaire-patrimoine/releases/download/maggy-v"
+                    + version + "/inventaire-maggy.apk");
+            for (int i=0; i<5; i++) {
+                String host = url.getHost();
+                if (!"https".equals(url.getProtocol()) || !("github.com".equals(host)
+                        || "release-assets.githubusercontent.com".equals(host)
+                        || "objects.githubusercontent.com".equals(host))) throw new SecurityException("Source interdite");
+                connection = (HttpsURLConnection) url.openConnection();
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                int status = connection.getResponseCode();
+                if (status == 200) break;
+                if (status < 300 || status >= 400) throw new java.io.IOException("HTTP " + status);
+                String location = connection.getHeaderField("Location");
+                connection.disconnect(); connection = null;
+                if (location == null) throw new java.io.IOException("Redirection invalide");
+                url = new URL(url, location);
+            }
+            if (connection == null || connection.getResponseCode() != 200) throw new java.io.IOException("Téléchargement indisponible");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            long total = 0;
+            try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(file)) {
+                byte[] buffer = new byte[65536]; int n;
+                while ((n = in.read(buffer)) != -1) {
+                    total += n;
+                    if (total > 100L * 1024 * 1024) throw new java.io.IOException("APK trop volumineux");
+                    digest.update(buffer, 0, n); out.write(buffer, 0, n);
+                }
+            }
+            StringBuilder hash = new StringBuilder();
+            for (byte b : digest.digest()) hash.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+            if (!hash.toString().equalsIgnoreCase(expectedHash)) throw new SecurityException("Empreinte SHA-256 différente");
+            verifyCandidate(file, version);
+            verified = true;
+            return file;
+        } finally {
+            if (connection != null) connection.disconnect();
+            if (!verified) file.delete();
+        }
     }
 
     @PluginMethod

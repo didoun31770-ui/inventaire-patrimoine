@@ -3,4 +3,11 @@
 .plan-layout1720 .compact-plan{display:flex;flex-direction:column;min-height:0}
 .plan-fixed1720{flex:0 0 auto;min-width:0}
 .plan-rooms1720{overflow-y:auto;overscroll-behavior-y:contain;min-height:110px;max-height:30dvh;touch-action:pan-y}
-@media (max-width:700px){.plan-layout1720 .zoom-window{max-height:36dvh}.plan-layout1720 .zoom-window .plan img{max-height:36dvh;object-fit:contain}}
+.plan-search1720{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.plan-search1720>input{flex:1;min-width:120px}
+.plan-search1720 label{display:flex;align-items:center;gap:4px;margin:0;font-size:13px}
+.plan-search1720 label input{width:auto;margin:0}
+.plan-rooms1720 [hidden]{display:none!important}
+.plan-rooms1720 .selected1720>button:first-child{background:#dce7e9;border-color:#536b78}
+.pin.selected1720{outline:3px solid #536b78;outline-offset:3px}
+.pin.filtered1720{opacity:.22}

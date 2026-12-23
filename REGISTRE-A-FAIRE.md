@@ -18,3 +18,4 @@
 - INV-012 | P1 | Distribution durable APK : workflow Release brouillon créé ; exécution, visibilité et accès à vérifier. Ne pas publier avant recette.
 - INV-013 | P1 | Détection release : prototype JS créé, non activé ; tests, version dynamique, ouverture native et contrôle signature à réaliser.
 - INV-014 | P1 | Pont natif version et ouverture navigateur créé ; compilation et tests à vérifier. Installation interne et contrôle certificat restent à faire.
+- INV-015 | P1 | Vérification native APK candidate : méthode créée, non raccordée ; tests et téléchargement privé à faire.

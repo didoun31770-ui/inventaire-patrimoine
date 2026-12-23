@@ -12,3 +12,11 @@ p=Path("android/app/src/main/res/values/styles.xml")
 s=p.read_text()
 s=s.replace('</style>', '<item name="android:windowOptOutEdgeToEdgeEnforcement">true</item></style>')
 p.write_text(s)
+
+p=Path("android/app/src/main/res/xml/file_paths.xml")
+import xml.etree.ElementTree as ET
+tree=ET.parse(p)
+root=tree.getroot()
+if not any(e.tag=="cache-path" and e.get("path")=="maggy-updates/" for e in root):
+    ET.SubElement(root,"cache-path",{"name":"maggy_updates","path":"maggy-updates/"})
+tree.write(p,encoding="utf-8",xml_declaration=True)

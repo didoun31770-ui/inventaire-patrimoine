@@ -66,3 +66,5 @@ INV-031 lot 2 : 7aa9909c, 6c203d1b, 8735c436. Tri groupé six options, pictogram
 INV-031 lot 3 : 97fc91f0, cc1ae80a, 6194c60c : pictogrammes externes accueil/documents, CSS compact, mosaïque accueil 3 colonnes, date sauvegarde raccourcie, suppression double version dans paragraphe paramètres. Syntaxe JS OK. Rendu réel, aide/paramètres, finitions filtres et catégories, tests et versionnage final restent à réaliser.
 
 INV-031 lot 4 : b8a097f2, 50ff0db1, dddf7487 : aide thématique avec SVG externes, recherche pleine largeur, réglages compacts, filtre visibilité catégories et rafraîchissement après commit. Syntaxe JS OK. Restent vérification exacte options tri, segmentation étages, regroupement paramètres et actualisation textes aide, audit des ressources et recette CI avant livraison. Ne pas considérer les maquettes entièrement réalisées.
+
+INV-031 lot 5 : c4ed7cc3, 06b7eb42. Sélecteur étage direct synchronisé via rooms22, six clés tri vérifiées, aide accueil/ajout actualisée. Version 17.23. Paramètres compactés mais regroupement complet en accordéons non réalisé ; aide export/sauvegarde à relire. Qualification CI et recette téléphone nécessaires.

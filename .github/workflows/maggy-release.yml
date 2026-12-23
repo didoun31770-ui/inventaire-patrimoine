@@ -31,8 +31,20 @@ jobs:
           echo "RUN_ID=$(jq -er '.run_id | tostring' release-maggy.json)" >> "$GITHUB_ENV"
           echo "VERSION=$(jq -er '.version' release-maggy.json)" >> "$GITHUB_ENV"
           echo "PUBLISH=$(jq -er '.publish | tostring' release-maggy.json)" >> "$GITHUB_ENV"
-      - name: Install Android verification tools
-        run: sdkmanager 'build-tools;35.0.0'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
       - name: Verify build and prepare draft
         shell: bash
         run: |

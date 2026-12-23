@@ -1,0 +1,3 @@
+.inv-fixed1720{position:sticky;top:var(--header-height,70px);z-index:5;background:var(--paper65,#f7f4ed);padding-bottom:5px}
+.inv-fixed1720 #search1712{display:flex!important;gap:6px;margin:6px 0}.inv-fixed1720 #search1712 input{flex:1;min-width:0}.inv-fixed1720 .invLine1712{gap:4px}.inv-fixed1720 .invLine1712 button{min-width:0;flex:1}
+#results .item22{min-height:76px;padding:6px;gap:8px;margin:5px 0}#results .item22 .thumb22,#results .item22 .empty22{width:64px;height:64px;flex:0 0 64px}#results .item22 .desc22{display:none}#results .prices1714[hidden]{display:none!important}#results .rowtools47{flex-direction:row;gap:0}#results .rowtools47 button{background:transparent;border:0;min-width:36px;padding:4px}#results .mosaic48 .image48{aspect-ratio:4/3}
